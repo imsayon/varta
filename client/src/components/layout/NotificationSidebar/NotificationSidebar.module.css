@@ -11,10 +11,10 @@
   right: var(--space-8);
   width: 400px;
   max-height: calc(100vh - 100px);
-  background: #0f172a;
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: var(--surface-2);
+  border: 1px solid color-mix(in srgb, var(--color-blue) 38%, var(--border-subtle));
   border-radius: 12px;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
   z-index: calc(var(--z-modal) + 1);
@@ -53,7 +53,7 @@
 }
 
 .connected {
-  color: #22d3ee;
+  color: var(--color-blue);
 }
 
 .closeButton {
@@ -67,7 +67,7 @@
 }
 
 .closeButton:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-2);
   color: var(--text-primary);
 }
 
@@ -76,7 +76,7 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--space-3) var(--space-6);
-  background: rgba(255, 255, 255, 0.01);
+  background: var(--surface-card);
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -122,7 +122,7 @@
   width: 56px;
   height: 56px;
   border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--surface-card);
   color: var(--text-muted);
   display: flex;
   align-items: center;
@@ -151,7 +151,7 @@
 }
 
 .item {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--surface-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
@@ -162,8 +162,8 @@
 }
 
 .item:hover {
-  border-color: rgba(99, 102, 241, 0.25);
-  background: rgba(99, 102, 241, 0.02);
+  border-color: color-mix(in srgb, var(--color-blue) 26%, var(--border-subtle));
+  background: color-mix(in srgb, var(--color-blue) 5%, var(--surface-card));
 }
 
 .itemHeader {

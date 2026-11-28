@@ -63,11 +63,11 @@ function ResetPasswordForm() {
     return (
       <Card padding="lg">
         <div style={{ textAlign: 'center' }}>
-          <h2 style={{ fontSize: '1.5rem', color: '#ef4444', marginBottom: '0.5rem' }}>Invalid Request</h2>
-          <p style={{ color: '#94a3b8', marginBottom: '1.5rem' }}>
+          <h2 style={{ fontSize: '1.5rem', color: 'var(--color-error-400)', marginBottom: '0.5rem' }}>Invalid Request</h2>
+          <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
             No password reset token was provided.
           </p>
-          <Link href="/forgot-password" style={{ color: '#6366f1', textDecoration: 'underline' }}>
+          <Link href="/forgot-password" style={{ color: 'var(--color-primary-500)', textDecoration: 'underline' }}>
             Request a new reset link
           </Link>
         </div>
@@ -78,10 +78,10 @@ function ResetPasswordForm() {
   return (
     <Card padding="lg">
       <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-        <h2 style={{ fontSize: '1.5rem', fontWeight: 600, color: '#f8fafc', marginBottom: '0.5rem' }}>
+        <h2 style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
           Set New Password
         </h2>
-        <p style={{ color: '#94a3b8', fontSize: '0.875rem' }}>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
           Choose a strong password for your account.
         </p>
       </div>
@@ -110,7 +110,7 @@ function ResetPasswordForm() {
         />
 
         {errors.form && (
-          <p style={{ color: '#ef4444', fontSize: '0.875rem', marginTop: '0.5rem' }}>
+          <p style={{ color: 'var(--color-error-400)', fontSize: '0.875rem', marginTop: '0.5rem' }}>
             {errors.form}
           </p>
         )}

@@ -42,15 +42,15 @@ function VerifyEmailContent() {
   return (
     <Card padding="lg">
       <div style={{ textAlign: 'center', padding: '1rem 0' }}>
-        <h2 style={{ fontSize: '1.5rem', fontWeight: 600, marginBottom: '0.5rem', color: '#f8fafc' }}>
+        <h2 style={{ fontSize: '1.5rem', fontWeight: 600, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
           Email Verification
         </h2>
         {status === 'loading' && (
-          <p style={{ color: '#94a3b8' }}>Verifying your email address, please wait...</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Verifying your email address, please wait...</p>
         )}
         {status === 'success' && (
           <div>
-            <p style={{ color: '#10b981', marginBottom: '1.5rem' }}>
+            <p style={{ color: 'var(--color-green)', marginBottom: '1.5rem' }}>
               Your email address has been successfully verified!
             </p>
             <Button variant="primary" size="lg" onClick={() => router.push('/login')}>
@@ -60,10 +60,10 @@ function VerifyEmailContent() {
         )}
         {status === 'error' && (
           <div>
-            <p style={{ color: '#ef4444', marginBottom: '1.5rem' }}>
+            <p style={{ color: 'var(--color-error-400)', marginBottom: '1.5rem' }}>
               {errorMessage}
             </p>
-            <Link href="/login" style={{ color: '#6366f1', textDecoration: 'underline' }}>
+            <Link href="/login" style={{ color: 'var(--color-primary-500)', textDecoration: 'underline' }}>
               Return to Sign In
             </Link>
           </div>

@@ -1,8 +1,10 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState, useRef } from 'react';
 import { useAuth } from '@/shared/auth/auth-context';
 import { apiClient } from '@/shared/api/api';
+import { Modal } from '@/components/ui/Modal/Modal';
 import { Card } from '@/components/ui/Card/Card';
 import { Button } from '@/components/ui/Button/Button';
 import { TextArea } from '@/components/ui/Input/Input';
@@ -10,8 +12,6 @@ import {
   Rocket, 
   Terminal, 
   Trash2, 
-  Sparkles, 
-  Info,
   Play
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -32,22 +32,55 @@ interface LogEntry {
 
 export function TriggerStudio() {
   const { workspace } = useAuth();
+  return <StudioForm key={workspace?.id} />;
+}
+
+function StudioForm() {
+  const { workspace } = useAuth();
   const [templates, setTemplates] = useState<ITemplate[]>([]);
   const [subscribers, setSubscribers] = useState<ISubscriber[]>([]);
   const [loading, setLoading] = useState(true);
+  const [draftReady, setDraftReady] = useState(false);
+  const [draftImported, setDraftImported] = useState(false);
+  const importedDraftRef = useRef(false);
 
   // Form Fields
   const [selectedTemplate, setSelectedTemplate] = useState('');
   const [selectedSubscriber, setSelectedSubscriber] = useState('');
-  const [payloadStr, setPayloadStr] = useState('{\n  "orderId": "ORD-998877",\n  "event": "order_shipped"\n}');
+  const [payloadStr, setPayloadStr] = useState('{}');
   const [channel, setChannel] = useState<'' | 'EMAIL' | 'IN_APP' | 'WEBHOOK'>('');
   const [scheduledAt, setScheduledAt] = useState('');
   const [triggering, setTriggering] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
+  const [preview, setPreview] = useState<Array<{ channel: string; text: string }> | null>(null);
   const idempotencyKeyRef = useRef(crypto.randomUUID());
 
   // Terminal Logs
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const terminalEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const stored = sessionStorage.getItem('varta-studio-draft');
+        if (!stored) return;
+        const draft: unknown = JSON.parse(stored);
+        if (!draft || typeof draft !== 'object' || Array.isArray(draft)) return;
+        const { payload, channel: importedChannel } = draft as { payload?: unknown; channel?: unknown };
+        if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return;
+        if (importedChannel !== undefined && !['EMAIL', 'IN_APP', 'WEBHOOK'].includes(String(importedChannel))) return;
+        setPayloadStr(JSON.stringify(payload, null, 2));
+        if (importedChannel) setChannel(importedChannel as typeof channel);
+        importedDraftRef.current = true;
+        setDraftImported(true);
+      } catch {
+        // Keep a malformed local draft available for recovery instead of clearing it.
+      } finally {
+        setDraftReady(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const addLog = (type: LogEntry['type'], message: string) => {
     const entry: LogEntry = {
@@ -59,7 +92,7 @@ export function TriggerStudio() {
   };
 
   useEffect(() => {
-    if (!workspace) return;
+    if (!workspace || !draftReady) return;
 
     const loadData = async () => {
       setLoading(true);
@@ -70,13 +103,13 @@ export function TriggerStudio() {
 
       if (templatesRes.success && templatesRes.data) {
         setTemplates(templatesRes.data);
-        if (templatesRes.data.length > 0) {
+        if (!importedDraftRef.current && templatesRes.data.length > 0) {
           setSelectedTemplate(templatesRes.data[0].id);
         }
       }
       if (subscribersRes.success && subscribersRes.data) {
         setSubscribers(subscribersRes.data);
-        if (subscribersRes.data.length > 0) {
+        if (!importedDraftRef.current && subscribersRes.data.length > 0) {
           setSelectedSubscriber(subscribersRes.data[0].externalId);
         }
       }
@@ -84,30 +117,73 @@ export function TriggerStudio() {
     };
 
     loadData();
-  }, [workspace]);
+  }, [workspace, draftReady]);
 
   // Auto scroll terminal to bottom
   useEffect(() => {
-    terminalEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (logs.length) terminalEndRef.current?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'nearest',
+    });
   }, [logs]);
+
+  const parsePayload = (): JsonObject | null => {
+    try {
+      const parsed: unknown = JSON.parse(payloadStr.trim() || '{}');
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed as JsonObject;
+    } catch {}
+    toast.error('Payload must be a valid JSON object');
+    return null;
+  };
+
+  const reviewMessage = async () => {
+    if (!workspace || previewing) return;
+    const template = templates.find(({ id }) => id === selectedTemplate);
+    const subscriber = subscribers.find(({ externalId }) => externalId === selectedSubscriber);
+    if (!template || !subscriber) return;
+    const payload = parsePayload();
+    if (!payload) return;
+    const { email, inapp, webhook } = template.channels;
+    const fields = [
+      { channel: 'EMAIL', content: email && `${email.subject}\n\n${email.htmlBody}` },
+      { channel: 'IN_APP', content: inapp && `${inapp.title}\n\n${inapp.body}` },
+      { channel: 'WEBHOOK', content: webhook?.payload },
+    ].filter(({ channel: destination, content }) => typeof content === 'string' && (!channel || destination === channel));
+    if (!fields.length) {
+      toast.error('Choose a channel with content in this template.');
+      return;
+    }
+    setPreviewing(true);
+    try {
+      const rendered = await Promise.all(fields.map(async ({ channel, content }) => {
+        const response = await apiClient.post<{ html: string }>(
+          `/api/v1/workspaces/${workspace.id}/templates/preview`,
+          { content, payload: { ...payload, subscriber, items: [], digest: false } },
+        );
+        if (!response.success) throw new Error(response.error.message);
+        const fragment = document.createElement('template');
+        fragment.innerHTML = response.data.html;
+        return { channel, text: fragment.content.textContent ?? '' };
+      }));
+      setPreview(rendered);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not render this template.');
+    } finally {
+      setPreviewing(false);
+    }
+  };
 
   const handleTrigger = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!workspace || !selectedTemplate || !selectedSubscriber) {
+    if (triggering || loading) return;
+    if (!workspace || !templates.some(({ id }) => id === selectedTemplate) ||
+        !subscribers.some(({ externalId }) => externalId === selectedSubscriber)) {
       toast.error('Please configure template and subscriber.');
       return;
     }
 
-    let payload: JsonObject = {};
-    try {
-      if (payloadStr.trim()) {
-        payload = JSON.parse(payloadStr);
-      }
-    } catch {
-      toast.error('Payload must be a valid JSON object');
-      addLog('error', 'Trigger Aborted: Malformed JSON payload');
-      return;
-    }
+    const payload = parsePayload();
+    if (!payload) return;
 
     setTriggering(true);
     const templateName =
@@ -135,20 +211,23 @@ export function TriggerStudio() {
 
     if (res.success) {
       toast.success('Notification accepted');
-      addLog('success', `Pipeline accepted request; current status: ${res.data.status}`);
+      if (draftImported) {
+        try { sessionStorage.removeItem('varta-studio-draft'); } catch {}
+        importedDraftRef.current = false;
+        setDraftImported(false);
+      }
+      addLog('success', 'Varta accepted your notification.');
       addLog('info', `Notification ID: ${res.data.notificationId}`);
       idempotencyKeyRef.current = crypto.randomUUID();
       if (res.data.channels && res.data.channels.length > 0) {
         addLog('success', `Resolved delivery channels: ${res.data.channels.join(', ')}`);
-        addLog('info', scheduledAt
-          ? 'Scheduled dispatch accepted.'
-          : 'Immediate dispatch scheduled: enqueued to channel queues.');
+        addLog('info', scheduledAt ? 'Scheduled request accepted.' : 'Open Notifications to see delivery progress.');
       } else {
         addLog('warn', 'Routing result: 0 active channels. Filtered by subscriber preferences or active routing rules.');
       }
     } else {
-      toast.error(res.error.message || 'Failed to trigger notification');
-      addLog('error', `Pipeline execution failed: ${res.error.message || 'Unknown network error'}`);
+      toast.error(res.error.message || 'Could not submit the notification.');
+      addLog('error', res.error.message || 'Could not reach Varta. Check your connection and try again.');
     }
   };
 
@@ -160,15 +239,20 @@ export function TriggerStudio() {
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Trigger Studio</h1>
-          <p className={styles.subtitle}>Test your template rendering and rule engine logic in real time</p>
+          <h1 className={styles.title}>Send a notification</h1>
+          <p className={styles.subtitle}>Choose a template and recipient, then review the message and send it now or schedule it.</p>
         </div>
       </div>
 
       <div className={styles.layoutGrid}>
         {/* Left Side: Payload builder */}
         <Card className={styles.studioCard}>
-          <h3 className={styles.cardTitle}>Trigger Configuration</h3>
+          <h3 className={styles.cardTitle}>Message setup</h3>
+          {draftImported && (
+            <p className={styles.importedDraft} role="status">
+              Your landing page draft is ready. Choose a template that uses your message values, then review the rendered text.
+            </p>
+          )}
 
           <form onSubmit={handleTrigger} className={styles.form}>
             <div className={styles.selectGroup}>
@@ -180,11 +264,12 @@ export function TriggerStudio() {
                 disabled={loading || triggering}
                 className={styles.select}
               >
+                <option value="">Select a template</option>
                 {templates.map(t => (
                   <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
-                {templates.length === 0 && <option value="">No templates found</option>}
               </select>
+              {!loading && !templates.length && <Link className={styles.setupLink} href="/templates">Create a template</Link>}
             </div>
 
             <div className={styles.selectGroup}>
@@ -196,11 +281,12 @@ export function TriggerStudio() {
                 disabled={loading || triggering}
                 className={styles.select}
               >
+                <option value="">Select a recipient</option>
                 {subscribers.map(s => (
                   <option key={s.id} value={s.externalId}>{s.externalId} ({s.email || 'No Email'})</option>
                 ))}
-                {subscribers.length === 0 && <option value="">No subscribers found</option>}
               </select>
+              {!loading && !subscribers.length && <Link className={styles.setupLink} href="/subscribers">Add a subscriber</Link>}
             </div>
 
             <TextArea
@@ -228,35 +314,20 @@ export function TriggerStudio() {
               <input id="studio-schedule" type="datetime-local" value={scheduledAt} onChange={(event) => setScheduledAt(event.target.value)} className={styles.select} disabled={triggering} />
             </div>
 
-            <div className={styles.optionsBlock}>
-              <label className={`${styles.toggleLabel} ${styles.smartTiming}`}>
-                <input
-                  type="checkbox"
-                  checked={false}
-                  readOnly
-                  disabled
-                />
-                <Sparkles size={14} className={styles.sparkle} />
-                <span>Smart timing — Coming soon</span>
-              </label>
-              <div className={styles.infoTooltip}>
-                <Info size={12} />
-                <span className={styles.tooltipText}>
-                  Scheduled delivery remains available.
-                </span>
-              </div>
-            </div>
-
+            <Button type="button" variant="secondary" onClick={() => void reviewMessage()}
+              loading={previewing} disabled={loading || triggering || !selectedTemplate || !selectedSubscriber}>
+              Review message
+            </Button>
             <Button 
               type="submit" 
               variant="primary" 
               size="lg"
               loading={triggering}
-              disabled={templates.length === 0 || subscribers.length === 0}
+              disabled={loading || !selectedTemplate || !selectedSubscriber}
               className={styles.submitBtn}
             >
               <Rocket size={18} />
-              <span>Trigger Notification</span>
+              <span>{scheduledAt ? 'Schedule notification' : 'Send notification'}</span>
             </Button>
           </form>
         </Card>
@@ -266,7 +337,7 @@ export function TriggerStudio() {
           <div className={styles.terminalHeader}>
             <div className={styles.terminalTitle}>
               <Terminal size={16} />
-              <span>Pipeline Logs</span>
+              <span>Send activity</span>
             </div>
             {logs.length > 0 && (
               <button onClick={clearLogs} className={styles.clearBtn} title="Clear terminal">
@@ -280,7 +351,7 @@ export function TriggerStudio() {
             {logs.length === 0 ? (
               <div className={styles.emptyTerminal}>
                 <Play size={24} className={styles.playIcon} />
-                <p>Configure trigger parameters and click &quot;Trigger Notification&quot; to inspect the delivery lifecycle logs.</p>
+                <p>After you send, this panel shows whether Varta accepted the request. Check Notifications for delivery results.</p>
               </div>
             ) : (
               <div className={styles.logList}>
@@ -302,6 +373,15 @@ export function TriggerStudio() {
           </div>
         </div>
       </div>
+      <Modal isOpen={!!preview} title="Review message" onClose={() => setPreview(null)}>
+        <p className={styles.subtitle}>Rendered text from the selected template. Workspace rules and recipient preferences determine which channels are used.</p>
+        {preview?.map(({ channel, text }) => (
+          <section key={channel} className={styles.messagePreview}>
+            <h3>{channel === 'IN_APP' ? 'In-app' : channel === 'EMAIL' ? 'Email' : 'Webhook'}</h3>
+            <pre>{text || 'The template rendered no text.'}</pre>
+          </section>
+        ))}
+      </Modal>
     </div>
   );
 }

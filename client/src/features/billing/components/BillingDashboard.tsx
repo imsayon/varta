@@ -43,6 +43,7 @@ export interface BillingStatusResponse {
 	} | null
 	pendingSubscription: { reference: string; planId: string } | null
 	accountReference: string
+	checkoutMode: "disabled" | "test" | "live"
 }
 
 type RazorpayResult = {
@@ -65,18 +66,22 @@ let checkoutScript: Promise<void> | null = null
 function loadCheckoutScript(): Promise<void> {
 	if (window.Razorpay) return Promise.resolve()
 	if (checkoutScript) return checkoutScript
-	checkoutScript = new Promise((resolve, reject) => {
+	const promise = new Promise<void>((resolve, reject) => {
 		const script = document.createElement("script")
 		script.src = "https://checkout.razorpay.com/v1/checkout.js"
 		script.async = true
 		script.onload = () => resolve()
 		script.onerror = () => reject(new Error("Razorpay Checkout could not be loaded"))
 		document.head.appendChild(script)
+	}).catch((error: unknown) => {
+		checkoutScript = null
+		throw error
 	})
-	return checkoutScript
+	checkoutScript = promise
+	return promise
 }
 
-export function BillingDashboard() {
+export function BillingDashboard({ requestedPlanId = null }: { requestedPlanId?: string | null }) {
 	const { workspace, user } = useAuth()
 	const [data, setData] = useState<BillingStatusResponse | null>(null)
 	const [loading, setLoading] = useState(true)
@@ -84,6 +89,7 @@ export function BillingDashboard() {
 	const [checkoutMessage, setCheckoutMessage] = useState<string | null>(null)
 	const [reconciling, setReconciling] = useState(false)
 	const [cancelling, setCancelling] = useState(false)
+	const [checkoutPlanId, setCheckoutPlanId] = useState<string | null>(null)
 
 	const fetchBillingStatus = useCallback(async () => {
 		if (!workspace?.id) return
@@ -108,31 +114,41 @@ export function BillingDashboard() {
 		return () => window.clearTimeout(timer)
 	}, [fetchBillingStatus])
 
+	const checkoutAvailable = data?.checkoutMode === "live" || data?.checkoutMode === "test"
+
 	const handleCheckout = async (planId: string) => {
-		if (!workspace?.id) return
+		if (!workspace?.id || !checkoutAvailable || data?.subscription?.providerReference || planId === "free" || checkoutPlanId) return
 		setCheckoutMessage(null)
+		setCheckoutPlanId(planId)
 
-		const operationId = crypto.randomUUID()
-		const res = await apiClient.post<{
-			subscriptionId: string
-			amount: number
-			currency: string
-			keyId: string
-		}>(`/api/v1/workspaces/${workspace.id}/billing/checkout`, {
-			planId,
-		}, { idempotencyKey: operationId, retries: 1 })
+		try {
+			await loadCheckoutScript()
+			if (!window.Razorpay) throw new Error("Razorpay Checkout is unavailable")
+			const operationId = crypto.randomUUID()
+			const res = await apiClient.post<{
+				subscriptionId: string
+				amount: number
+				currency: string
+				keyId: string
+			}>(`/api/v1/workspaces/${workspace.id}/billing/checkout`, {
+				planId,
+			}, { idempotencyKey: operationId, retries: 1 })
 
-		if (res.success && res.data) {
-			try {
-				await loadCheckoutScript()
-				if (!window.Razorpay) throw new Error("Razorpay Checkout is unavailable")
-				const checkout = new window.Razorpay({
+			if (!res.success) {
+				setCheckoutMessage(res.error.message || "Could not start checkout")
+				setCheckoutPlanId(null)
+				return
+			}
+			if (!res.data) throw new Error("Checkout response was empty")
+
+			const checkout = new window.Razorpay({
 					key: res.data.keyId,
 					subscription_id: res.data.subscriptionId,
 					name: "Varta",
 					description: `${res.data.currency} ${res.data.amount} monthly subscription`,
 					prefill: { name: user?.name ?? "", email: user?.email ?? "" },
-					handler: async (result: RazorpayResult) => {
+				handler: async (result: RazorpayResult) => {
+					try {
 						const verification = await apiClient.post<{ verified: boolean; entitlementPending: boolean }>(
 							`/api/v1/workspaces/${workspace.id}/billing/checkout/verify`,
 							{
@@ -142,20 +158,24 @@ export function BillingDashboard() {
 							},
 						)
 						setCheckoutMessage(verification.success
-							? "Payment response verified. Entitlement will update after the verified webhook arrives."
+							? "Payment signature verified. Plan access changes after Razorpay confirms the subscription."
 							: verification.error?.message ?? "Checkout verification failed")
 						await fetchBillingStatus()
-					},
-					modal: { ondismiss: () => setCheckoutMessage("Checkout closed. No entitlement change was made.") },
-				})
-				checkout.open()
-			} catch (checkoutError) {
-				setCheckoutMessage(checkoutError instanceof Error ? checkoutError.message : "Checkout failed to open")
-			}
-		} else if (!res.success && res.error) {
-			setCheckoutMessage(res.error.message)
+					} finally {
+						setCheckoutPlanId(null)
+					}
+				},
+				modal: { ondismiss: () => {
+					setCheckoutPlanId(null)
+					setCheckoutMessage("Checkout closed. You can resume from your plan card.")
+					void fetchBillingStatus()
+				} },
+			})
+			checkout.open()
+		} catch (checkoutError) {
+			setCheckoutMessage(checkoutError instanceof Error ? checkoutError.message : "Checkout failed to open")
+			setCheckoutPlanId(null)
 		}
-
 	}
 
 	const handleReconcile = async () => {
@@ -172,13 +192,18 @@ export function BillingDashboard() {
 	}
 
 	const handleCancellation = async () => {
-		if (!workspace?.id) return
+		if (!workspace?.id || cancelling) return
+		const pending = !!data?.pendingSubscription
+		if (!window.confirm(pending ? "Cancel this pending checkout?" : "Cancel your subscription at the end of the billing period?")) return
 		setCancelling(true)
-		const result = await apiClient.post<{ cancellationPending: boolean; entitlementUnchanged: boolean }>(
+		const result = await apiClient.post<{ cancellationPending: boolean; entitlementUnchanged: boolean; atPeriodEnd: boolean }>(
 			`/api/v1/workspaces/${workspace.id}/billing/cancel`,
+			{ pendingOnly: pending },
 		)
 		setCheckoutMessage(result.success
-			? "Cancellation is scheduled for the period end. Access changes only after a verified provider event."
+			? result.data.atPeriodEnd
+				? "Cancellation is scheduled for the period end."
+				: "Cancellation requested. Refresh payment status after Razorpay confirms."
 			: result.error?.message ?? "Cancellation request failed")
 		if (result.success) await fetchBillingStatus()
 		setCancelling(false)
@@ -226,7 +251,7 @@ export function BillingDashboard() {
 					<h3>{currentPlan?.name}</h3>
 					<p>{currentPlan?.description}</p>
 					<div className={styles.priceTag}>
-						₹{currentPlan?.price.inrMonthly} / month (${currentPlan?.price.usdMonthly} USD)
+						₹{currentPlan?.price.inrMonthly.toLocaleString("en-IN")} / month
 					</div>
 				</div>
 
@@ -248,14 +273,24 @@ export function BillingDashboard() {
 						</span>
 					</div>
 					<div className={styles.quotaItem}>
-						<span className={styles.quotaLabel}>AI Optimization &amp; Routing</span>
-						<span className={styles.quotaValue}>
-							{currentPlan?.limits.aiFeaturesEnabled ? "Enabled" : "Disabled"}
-						</span>
+						<span className={styles.quotaLabel}>Workspaces</span>
+						<span className={styles.quotaValue}>{currentPlan?.limits.maxWorkspaces}</span>
+					</div>
+					<div className={styles.quotaItem}>
+						<span className={styles.quotaLabel}>Team members</span>
+						<span className={styles.quotaValue}>{currentPlan?.limits.maxMembers}</span>
 					</div>
 				</div>
 				{data?.pendingSubscription && (
-					<p className={styles.pendingText}>Pending checkout for {data.pendingSubscription.planId}. Access changes only after a verified webhook.</p>
+					<div>
+						<p className={styles.pendingText}>Pending checkout for {data.pendingSubscription.planId}. Access updates after Razorpay confirms the subscription.</p>
+						<button className={styles.secondaryBtn} type="button" onClick={() => void handleReconcile()} disabled={reconciling}>
+							{reconciling ? "Checking…" : "Refresh payment status"}
+						</button>
+						<button className={styles.secondaryBtn} type="button" onClick={() => void handleCancellation()} disabled={cancelling}>
+							{cancelling ? "Cancelling…" : "Cancel pending checkout"}
+						</button>
+					</div>
 				)}
 				{data?.subscription?.providerReference && (
 					<>
@@ -273,44 +308,42 @@ export function BillingDashboard() {
 			</section>
 
 			{checkoutMessage && (
-				<div className={styles.alertMessage}>{checkoutMessage}</div>
+				<div className={styles.alertMessage} role="status">{checkoutMessage}</div>
 			)}
 
 			<section className={styles.catalogSection}>
 				<h2>Available Plans</h2>
+				{data?.checkoutMode === "test" && <p className={styles.alertMessage}>Razorpay test mode. Checkout uses test payments.</p>}
+				{data?.subscription?.providerReference && <p className={styles.pendingText}>End the current subscription before starting a different paid plan.</p>}
 				<div className={styles.catalogGrid}>
 					{(data?.catalog || []).map((p) => (
 						<div
 							key={p.id}
 							className={`${styles.planCard} ${
 								p.id === currentPlan?.id ? styles.planCardActive : ""
-							}`}
+							} ${p.id === requestedPlanId ? styles.planCardRequested : ""}`}
 						>
 							<h3>{p.name}</h3>
 							<p className={styles.planDesc}>{p.description}</p>
 							<div className={styles.cardPrice}>
-								₹{p.price.inrMonthly} <span className={styles.perMonth}>/mo</span>
+								₹{p.price.inrMonthly.toLocaleString("en-IN")} <span className={styles.perMonth}>/mo</span>
 							</div>
 
 							<ul className={styles.featureList}>
 								<li>Up to {p.limits.maxNotificationRunsPerMonth.toLocaleString()} runs/mo</li>
 								<li>Up to {p.limits.maxSubscribers.toLocaleString()} subscribers</li>
 								<li>{p.limits.maxRps} requests / sec throughput</li>
-								<li>
-									{p.limits.aiFeaturesEnabled
-										? `AI Enabled (${p.limits.maxAiRequestsPerMonth.toLocaleString()} req/mo)`
-										: "No AI features"}
-								</li>
+								<li>{p.limits.maxWorkspaces} workspaces · {p.limits.maxMembers} team members</li>
 							</ul>
 
 							<button
-								className={styles.upgradeBtn}
+								className={`${styles.upgradeBtn} ${p.id !== "free" && checkoutAvailable ? styles.checkoutBtn : ""}`}
 								onClick={() => void handleCheckout(p.id)}
-								disabled
-								aria-disabled="true"
+								disabled={p.id === "free" || !!data?.subscription?.providerReference || !checkoutAvailable || checkoutPlanId !== null || (!!data?.pendingSubscription && data.pendingSubscription.planId !== p.id)}
 							>
-								Coming soon
+								{p.id === currentPlan?.id ? "Current plan" : p.id === "free" ? "Included" : checkoutPlanId === p.id ? "Opening checkout…" : data?.subscription?.providerReference ? "Current subscription active" : !checkoutAvailable ? "Checkout unavailable" : data?.pendingSubscription?.planId === p.id ? "Resume checkout" : data?.pendingSubscription ? "Pending checkout first" : `Choose ${p.name.replace(/ Tier$/, "")}`}
 							</button>
+							{p.id === requestedPlanId && <p className={styles.requestedPlan}>You selected this plan. Review the included capacity before continuing.</p>}
 						</div>
 					))}
 				</div>

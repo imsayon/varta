@@ -20,5 +20,5 @@
 .statusInactive span { color: var(--color-error-400); }
 .updated { font-variant-numeric: tabular-nums; }
 .previewLoading { color: var(--text-secondary); }
-.preview { max-height: 400px; overflow-y: auto; padding: var(--space-4); background: var(--black); border: 1px solid var(--border-2); border-radius: var(--radius-md); color: var(--text-primary); }
+.preview { max-height: 400px; overflow-y: auto; padding: var(--space-4); background: var(--surface-2); border: 1px solid var(--border-2); border-radius: var(--radius-md); color: var(--text-primary); }
 @media (max-width: 780px) { .header { flex-direction: column; } }

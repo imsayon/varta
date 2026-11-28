@@ -73,7 +73,7 @@
   letter-spacing: 0.05em;
 }
 
-.badgeEnqueued { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
-.badgeDelivered { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-.badgeFailed { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-.badgeDefault { background: rgba(107, 114, 128, 0.2); color: #9ca3af; }
+.badgeEnqueued { background: rgba(59, 130, 246, 0.2); color: var(--color-blue); }
+.badgeDelivered { background: rgba(16, 185, 129, 0.2); color: var(--color-green); }
+.badgeFailed { background: rgba(239, 68, 68, 0.2); color: var(--color-error-500); }
+.badgeDefault { background: rgba(107, 114, 128, 0.2); color: var(--text-muted); }

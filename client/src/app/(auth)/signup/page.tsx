@@ -1,18 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { useAuth } from '@/shared/auth/auth-context';
+import { validateRedirectUrl } from '@/proxy';
 import { Card } from '@/components/ui/Card/Card';
 import { Input } from '@/components/ui/Input/Input';
 import { Button } from '@/components/ui/Button/Button';
-import { OAuthProviderIcon } from '@/components/auth/OAuthProviderIcon';
+import { OAuthProviderButtons } from '@/components/auth/OAuthProviderButtons';
 import styles from './SignupPage.module.css';
 
-export default function SignupPage() {
+function SignupForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { signup } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -20,6 +22,7 @@ export default function SignupPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const returnTo = validateRedirectUrl(searchParams.get('from'));
 
   const validate = () => {
     const nextErrors: Record<string, string> = {};
@@ -51,7 +54,7 @@ export default function SignupPage() {
 
     if (res.success) {
       toast.success('Account created. Check your email to verify it before signing in.');
-      router.push('/login?registered=true');
+      router.push(`/login?registered=true&from=${encodeURIComponent(returnTo)}`);
     } else {
       toast.error(res.error || 'Registration failed');
     }
@@ -61,22 +64,13 @@ export default function SignupPage() {
     <Card padding="lg">
       <div className={styles.header}>
         <h2 className={styles.title}>Create your account</h2>
-        <p className={styles.subtitle}>Get started with Varta notification pipeline</p>
+        <p className={styles.subtitle}>Create a workspace for your customer updates.</p>
       </div>
 
-      <div className={styles.divider} role="separator">
-        <span>or continue with</span>
-      </div>
-      <div className={styles.oauthProviders}>
-        <a href="/api/v1/auth/oauth/google" className={`${styles.oauthBtn} ${styles.googleBtn}`}>
-          <OAuthProviderIcon provider="google" />
-          <span>Continue with Google</span>
-        </a>
-        <a href="/api/v1/auth/oauth/github" className={`${styles.oauthBtn} ${styles.githubBtn}`}>
-          <OAuthProviderIcon provider="github" />
-          <span>Continue with GitHub</span>
-        </a>
-      </div>
+      <OAuthProviderButtons
+        returnTo={returnTo}
+        classNames={{ divider: styles.divider, providers: styles.oauthProviders, button: styles.oauthBtn, google: styles.googleBtn, github: styles.githubBtn }}
+      />
 
       <form onSubmit={handleSubmit} className={styles.form} noValidate aria-live="polite">
         <Input
@@ -148,10 +142,18 @@ export default function SignupPage() {
 
       <div className={styles.footer}>
         <span>Already have an account?</span>{' '}
-        <Link href="/login" className={styles.link}>
+        <Link href={`/login?from=${encodeURIComponent(returnTo)}`} className={styles.link}>
           Sign In
         </Link>
       </div>
     </Card>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense fallback={<Card padding="lg">Loading sign up…</Card>}>
+      <SignupForm />
+    </Suspense>
   );
 }

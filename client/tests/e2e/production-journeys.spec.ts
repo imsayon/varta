@@ -15,7 +15,7 @@ async function login(page: import('@playwright/test').Page, email: string) {
   ]);
   expect(new URL(loginRequest.url()).origin).toBe(new URL(page.url()).origin);
   await expect(page).toHaveURL(/\/analytics/);
-  await expect(page.getByRole('heading', { name: 'Analytics Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Delivery overview' })).toBeVisible();
 }
 
 test.beforeEach(async ({ page }, testInfo) => {
@@ -25,9 +25,9 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 test('all supported dashboard journeys are navigable without mock or unavailable screens', async ({ page }) => {
   const journeys = [
-    ['/analytics', 'Analytics Overview'],
+    ['/analytics', 'Delivery overview'],
     ['/notifications', 'Notifications'],
-    ['/studio', 'Trigger Studio'],
+    ['/studio', 'Send a notification'],
     ['/subscribers', 'Subscribers'],
     ['/templates', 'Templates'],
     ['/rules', 'Routing Rules'],
@@ -53,16 +53,24 @@ test('all supported dashboard journeys are navigable without mock or unavailable
 
 test('billing is owner-only in navigation, page state, and server authorization', async ({ page, context, request }, testInfo) => {
   await page.goto('/');
-  const publicPlanActions = page.getByRole('button', { name: 'Coming soon' });
-  await expect(publicPlanActions).toHaveCount(3);
-  for (const action of await publicPlanActions.all()) await expect(action).toBeDisabled();
-  await expect(page.locator('script[src*="checkout.razorpay.com"]')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Create a free account/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Choose Plus/ })).toHaveAttribute('href', /plan%3Dplus/);
+  await expect(page.getByRole('link', { name: /Choose Business/ })).toHaveAttribute('href', /plan%3Dbusiness/);
 
   await page.goto('/settings/billing');
   await expect(page.getByRole('heading', { name: 'Free Tier' }).first()).toBeVisible();
-  const planActions = page.getByRole('button', { name: 'Coming soon' });
-  await expect(planActions).toHaveCount(3);
-  for (const action of await planActions.all()) await expect(action).toBeDisabled();
+  const paidPlanCards = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'Available Plans', exact: true }),
+  });
+  const testBilling = (process.env.RAZORPAY_MODE ?? 'disabled') === 'test';
+  if (testBilling) {
+    await expect(paidPlanCards.getByRole('button', { name: 'Choose Plus', exact: true })).toBeEnabled();
+    await expect(paidPlanCards.getByRole('button', { name: 'Choose Business', exact: true })).toBeEnabled();
+  } else {
+    const checkoutButtons = paidPlanCards.getByRole('button', { name: 'Checkout unavailable', exact: true });
+    await expect(checkoutButtons).toHaveCount(2);
+    for (const button of await checkoutButtons.all()) await expect(button).toBeDisabled();
+  }
   await expect(page.locator('script[src*="checkout.razorpay.com"]')).toHaveCount(0);
 
   await context.clearCookies();
@@ -112,19 +120,21 @@ test('billing is owner-only in navigation, page state, and server authorization'
 
 test('studio reports durable acceptance and notification detail shows persisted state', async ({ page }) => {
   await navigateInApp(page, '/studio');
-  await expect(page.getByRole('checkbox', { name: /Smart timing/ })).toBeDisabled();
   await expect(page.getByLabel('Select Template')).toHaveValue(/.+/);
   await expect(page.getByLabel('Recipient Subscriber')).toHaveValue(/.+/);
-  await page.getByRole('button', { name: /trigger notification/i }).click();
-  await expect(page.getByText(/Pipeline accepted request/)).toBeVisible();
+  await page.getByRole('button', { name: 'Send notification' }).click();
+  await expect(page.getByText('Varta accepted your notification.')).toBeVisible();
   await navigateInApp(page, '/notifications');
   await expect(page.getByRole('cell', { name: 'E2E Template' }).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Details' }).first().click();
-  await expect(page.getByRole('heading', { name: 'Notification detail' })).toBeVisible();
+  await page.getByRole('button', { name: 'View attempts' }).first().click();
+  await expect(page.getByRole('dialog', { name: 'Notification detail' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Delivery attempts' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Notification detail' })).toHaveCount(0);
 });
 
 test('guide is navigable and manual rules work while AI is disabled', async ({ page }) => {
-  await page.getByText('Start here: send your first notification').click();
+  await page.locator('summary').filter({ hasText: /^Send your first notification$/ }).click();
   await expect(page.getByRole('link', { name: 'Add a subscriber', exact: true })).toBeVisible();
   await navigateInApp(page, '/rules');
   await expect(page.getByText(/AI rule authoring is disabled/)).toBeVisible();

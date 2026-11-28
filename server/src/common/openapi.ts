@@ -1,3 +1,6 @@
+import { z } from "zod"
+import { triggerNotificationSchema } from "@/modules/notifications/notification.schema.ts"
+
 export const openApiSpec = {
 	openapi: "3.0.3",
 	info: {
@@ -176,6 +179,14 @@ export const openApiSpec = {
 		"/workspaces/{workspaceId}/notifications/trigger": {
 			post: {
 				summary: "Trigger a notification delivery pipeline run",
+				requestBody: {
+					required: true,
+					content: {
+						"application/json": {
+							schema: z.toJSONSchema(triggerNotificationSchema, { target: "openapi-3.0", io: "input" }),
+						},
+					},
+				},
 				responses: {
 					"202": { description: "Notification and quota reservation committed; delivery is asynchronous" },
 					"400": { description: "Invalid trigger payload" },

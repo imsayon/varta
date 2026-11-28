@@ -93,16 +93,16 @@ export default function ApiKeysPage() {
 
   return (
     <div style={{ maxWidth: '900px', margin: '0 auto', padding: '1.5rem' }}>
-      <h1 style={{ fontSize: '1.75rem', fontWeight: 600, color: '#f8fafc', marginBottom: '0.5rem' }}>
+      <h1 style={{ fontSize: '1.75rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
         API Keys
       </h1>
-      <p style={{ color: '#94a3b8', marginBottom: '1.5rem' }}>
+      <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
         Manage access keys for triggering notifications and accessing Varta APIs.
       </p>
 
       <div style={{ marginBottom: '2rem' }}>
         <Card padding="lg">
-          <h3 style={{ fontSize: '1.125rem', fontWeight: 600, color: '#f8fafc', marginBottom: '1rem' }}>
+          <h3 style={{ fontSize: '1.125rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '1rem' }}>
             Create New API Key
           </h3>
           <form onSubmit={handleCreate} style={{ display: 'grid', gap: '1rem' }}>
@@ -125,10 +125,10 @@ export default function ApiKeysPage() {
               disabled={isCreating}
             />
             <fieldset style={{ border: 0, padding: 0 }}>
-              <legend style={{ color: '#94a3b8', fontSize: '0.875rem', marginBottom: '0.5rem' }}>Scopes</legend>
+            <legend style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginBottom: '0.5rem' }}>Scopes</legend>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
                 {availableScopes.map((scope) => (
-                  <label key={scope} style={{ color: '#cbd5e1', fontSize: '0.8rem' }}>
+                  <label key={scope} style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
                     <input
                       type="checkbox"
                       checked={scopes.includes(scope)}
@@ -146,11 +146,11 @@ export default function ApiKeysPage() {
           </form>
 
           {createdSecret && (
-            <div style={{ marginTop: '1rem', padding: '1rem', backgroundColor: '#0f172a', borderRadius: '0.375rem', border: '1px solid #10b981' }}>
-              <p style={{ fontSize: '0.875rem', color: '#10b981', fontWeight: 600, marginBottom: '0.25rem' }}>
+            <div style={{ marginTop: '1rem', padding: '1rem', backgroundColor: 'var(--surface-wash)', borderRadius: '0.375rem', border: '1px solid var(--color-green)' }}>
+              <p style={{ fontSize: '0.875rem', color: 'var(--color-green)', fontWeight: 600, marginBottom: '0.25rem' }}>
                 Save your API key! It will not be shown again:
               </p>
-              <code style={{ fontSize: '0.875rem', color: '#38bdf8', wordBreak: 'break-all' }}>
+              <code style={{ fontSize: '0.875rem', color: 'var(--color-blue)', wordBreak: 'break-all' }}>
                 {createdSecret}
               </code>
               <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem' }}>
@@ -163,14 +163,14 @@ export default function ApiKeysPage() {
       </div>
 
       <Card padding="lg">
-        <h3 style={{ fontSize: '1.125rem', fontWeight: 600, color: '#f8fafc', marginBottom: '1rem' }}>
+        <h3 style={{ fontSize: '1.125rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '1rem' }}>
           Active Keys
         </h3>
 
         {loading ? (
-          <p style={{ color: '#94a3b8' }}>Loading keys...</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Loading keys...</p>
         ) : keys.length === 0 ? (
-          <p style={{ color: '#94a3b8' }}>No API keys created yet.</p>
+          <p style={{ color: 'var(--text-secondary)' }}>No API keys created yet.</p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {keys.map((k) => (
@@ -179,22 +179,22 @@ export default function ApiKeysPage() {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 padding: '1rem',
-                backgroundColor: '#1e293b',
+                backgroundColor: 'var(--surface-2)',
                 borderRadius: '0.375rem',
-                border: '1px solid #334155'
+                border: '1px solid var(--border-subtle)'
               }}>
                 <div>
-                  <div style={{ fontWeight: 600, color: '#f8fafc' }}>{k.name}</div>
-                  <div style={{ fontSize: '0.875rem', color: '#94a3b8', fontFamily: 'monospace' }}>
+                  <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{k.name}</div>
+                  <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
                     Prefix: {k.prefix || k.id.substring(0, 8)}...
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.25rem' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
                     Created: {new Date(k.createdAt).toLocaleDateString()}
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.25rem' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
                     Scopes: {k.permissions?.join(', ') || 'none'}
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.25rem' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
                     Expires: {k.expiresAt ? new Date(k.expiresAt).toLocaleString() : 'never'} · Last used: {k.lastUsedAt ? new Date(k.lastUsedAt).toLocaleString() : 'never'}
                   </div>
                 </div>

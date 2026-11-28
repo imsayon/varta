@@ -6,6 +6,7 @@ import { billingService } from "./billing.service.ts"
 import { BILLING_CATALOG } from "./billing.constants.ts"
 import { deriveEntitlements, canTransitionSubscription } from "./billing-state.ts"
 import { prisma, disconnectDatabase } from "@/infra/database/prisma.ts"
+import { env } from "@/common/config/env.ts"
 import { createOwnedTestWorkspace } from "@/testing/billing-test-fixture.ts"
 import { encrypt } from "@/common/utils/crypto.util.ts"
 import { workspaceRepository } from "@/modules/workspaces/workspace.repository.ts"
@@ -50,6 +51,55 @@ test("Razorpay Client: runtime fails closed instead of returning demo identifier
 		() => disabledClient.createCustomer({ name: "No Demo", email: "owner@example.test" }),
 		/Razorpay billing is disabled/,
 	)
+})
+
+test("Checkout resumes one pending provider subscription and protects active subscriptions", {
+	skip: !runDatabaseTests || process.env.RAZORPAY_MODE !== "test",
+}, async (context) => {
+	const fixture = await createOwnedTestWorkspace("Checkout continuity")
+	const providerId = `sub_${crypto.randomUUID()}`
+	const create = context.mock.method(razorpayClient, "createSubscription", async () => ({
+		subscriptionId: providerId,
+		status: "created",
+	}))
+	const cancel = context.mock.method(razorpayClient, "cancelSubscription", async () => {})
+	context.mock.method(razorpayClient, "createCustomer", async () => "cust_checkout_fixture")
+	try {
+		const checkout = (plan: "plus" | "business") =>
+			billingService.initiateCheckout(fixture.user.id, fixture.workspace.id, plan, crypto.randomUUID())
+		const [first, second] = await Promise.all([checkout("plus"), checkout("plus")])
+		assert.equal(first.subscriptionId, providerId)
+		assert.equal(second.subscriptionId, providerId)
+		assert.equal(create.mock.callCount(), 1)
+		const paymentId = "pay_checkout_fixture"
+		const signature = crypto.createHmac("sha256", env.RAZORPAY_KEY_SECRET).update(`${paymentId}|${providerId}`).digest("hex")
+		await assert.rejects(
+			() => billingService.verifyCheckoutReturn(crypto.randomUUID(), paymentId, providerId, signature),
+			/Subscription not found/,
+		)
+		await assert.rejects(
+			() => billingService.verifyCheckoutReturn(fixture.workspace.id, "pay_mismatched", providerId, signature),
+			/Invalid Razorpay checkout signature/,
+		)
+		assert.deepEqual(await billingService.verifyCheckoutReturn(fixture.workspace.id, paymentId, providerId, signature), {
+			verified: true,
+			entitlementPending: true,
+		})
+		assert.equal((await billingService.getWorkspaceEntitlements(fixture.workspace.id)).planId, "free")
+		await assert.rejects(() => checkout("business"), /Resolve the current subscription/)
+		assert.equal((await billingService.requestCancellation(fixture.workspace.id, fixture.user.id, true)).atPeriodEnd, false)
+		assert.deepEqual(cancel.mock.calls[0]?.arguments, [providerId, false])
+		await prisma.subscription.update({
+			where: { razorpaySubscriptionId: providerId },
+			data: { status: "ACTIVE" },
+		})
+		await assert.rejects(() => checkout("plus"), /Resolve the current subscription/)
+		await assert.rejects(() => billingService.requestCancellation(fixture.workspace.id, fixture.user.id, true), /No Razorpay subscription/)
+		assert.equal((await billingService.requestCancellation(fixture.workspace.id, fixture.user.id)).atPeriodEnd, true)
+		assert.deepEqual(cancel.mock.calls[1]?.arguments, [providerId, true])
+	} finally {
+		await fixture.cleanup()
+	}
 })
 
 // --- Phase F5/F6 Subscription State Machine & Quota Reservation Tests ---

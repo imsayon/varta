@@ -89,13 +89,13 @@
 
 .connected {
   background: rgba(16, 185, 129, 0.08);
-  color: #10b981;
+  color: var(--color-green);
   border-color: rgba(16, 185, 129, 0.2);
 }
 
 .disconnected {
   background: rgba(239, 68, 68, 0.08);
-  color: #f87171;
+  color: var(--color-error-500);
   border-color: rgba(239, 68, 68, 0.2);
 }
 
@@ -105,7 +105,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--surface-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 5px 10px;
@@ -137,7 +137,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--surface-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   color: var(--text-secondary);
@@ -165,7 +165,7 @@
   font-size: 9px;
   font-weight: 700;
   border-radius: var(--radius-full);
-  border: 2px solid var(--black);
+  border: 2px solid var(--surface-base);
   display: flex;
   align-items: center;
   justify-content: center;

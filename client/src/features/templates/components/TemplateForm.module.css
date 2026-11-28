@@ -111,7 +111,7 @@
 }
 
 .tabContent {
-	background: rgba(255, 255, 255, 0.01);
+	background: var(--surface-card);
 	border: 1px solid var(--border-subtle);
 	border-radius: var(--radius-lg);
 	padding: var(--space-4);

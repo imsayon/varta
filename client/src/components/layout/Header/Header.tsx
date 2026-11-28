@@ -98,7 +98,7 @@ function WorkspaceHeader({ onOpenMenu }: { onOpenMenu: () => void }) {
       case '/subscribers':
         return 'Subscribers';
       case '/studio':
-        return 'Trigger Studio';
+        return 'Studio';
       case '/notifications':
         return 'Notifications';
       case '/settings':

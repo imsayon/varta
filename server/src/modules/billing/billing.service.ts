@@ -585,18 +585,28 @@ export const billingService = {
 		const durableOperationId = `checkout:${workspaceId}:${operationId}`
 		return prisma.$transaction(async (tx) => {
 			await lock(tx, `billing-checkout:${durableOperationId}`)
-			const existing = await tx.subscription.findUnique({ where: { checkoutOperationId: durableOperationId } })
-			if (existing?.razorpaySubscriptionId) {
-				if (existing.planId !== targetPlanId) throw new BadRequestError("Idempotency-Key was already used for another plan")
+			const account = await getOrCreateAccountTx(tx, userId, workspaceId)
+			await lock(tx, `billing-account-checkout:${account.id}`)
+			const matchingOperation = await tx.subscription.findUnique({ where: { checkoutOperationId: durableOperationId } })
+			if (matchingOperation && matchingOperation.planId !== targetPlanId) {
+				throw new BadRequestError("Idempotency-Key was already used for another plan")
+			}
+			const ongoing = matchingOperation ?? await tx.subscription.findFirst({
+				where: { billingAccountId: account.id, razorpaySubscriptionId: { not: null }, status: { in: ["PENDING", "ACTIVE", "GRACE", "PAUSED"] } },
+				orderBy: { createdAt: "desc" },
+			})
+			if (ongoing) {
+				if (ongoing.status !== "PENDING" || ongoing.planId !== targetPlanId || !ongoing.razorpaySubscriptionId) {
+					throw new BadRequestError("Resolve the current subscription before starting another checkout")
+				}
 				return {
-					subscriptionId: existing.razorpaySubscriptionId,
+					subscriptionId: ongoing.razorpaySubscriptionId,
 					planId: targetPlanId,
 					amount: plan.price.inrMonthly,
 					currency: "INR" as const,
 					keyId: env.RAZORPAY_KEY_ID,
 				}
 			}
-			const account = await getOrCreateAccountTx(tx, userId, workspaceId)
 			let customerId = account.razorpayCustomerId
 			if (!customerId) {
 				const user = await tx.user.findUnique({ where: { id: userId } })
@@ -639,53 +649,55 @@ export const billingService = {
 	},
 
 	async verifyCheckoutReturn(workspaceId: string, paymentId: string, subscriptionId: string, signature: string) {
-		if (!razorpayClient.verifyCheckoutSignature(paymentId, subscriptionId, signature)) {
-			throw new BadRequestError("Invalid Razorpay checkout signature")
-		}
 		const subscription = await prisma.subscription.findFirst({
 			where: { razorpaySubscriptionId: subscriptionId, billingAccount: { workspaces: { some: { workspaceId } } } },
+			select: { razorpaySubscriptionId: true, billingAccountId: true },
 		})
-		if (!subscription) throw new NotFoundError("Subscription not found")
+		if (!subscription?.razorpaySubscriptionId) throw new NotFoundError("Subscription not found")
+		if (!razorpayClient.verifyCheckoutSignature(paymentId, subscription.razorpaySubscriptionId, signature)) {
+			throw new BadRequestError("Invalid Razorpay checkout signature")
+		}
 		await prisma.billingAuditEvent.create({
 			data: {
 				billingAccountId: subscription.billingAccountId,
 				action: "checkout.signature_verified",
 				actorType: "browser_return",
-				details: { subscriptionId, paymentReferenceHash: sha256(paymentId) },
+				details: { subscriptionId: subscription.razorpaySubscriptionId, paymentReferenceHash: sha256(paymentId) },
 			},
 		})
 		return { verified: true, entitlementPending: true }
 	},
 
-	async requestCancellation(workspaceId: string, actorId: string) {
+	async requestCancellation(workspaceId: string, actorId: string, pendingOnly = false) {
 		const subscription = await prisma.subscription.findFirst({
 			where: {
 				razorpaySubscriptionId: { not: null },
-				status: { in: ["ACTIVE", "GRACE", "PAUSED"] },
+				status: { in: pendingOnly ? ["PENDING"] : ["ACTIVE", "GRACE", "PAUSED"] },
 				billingAccount: { workspaces: { some: { workspaceId } } },
 			},
 			orderBy: { createdAt: "desc" },
 		})
-		if (!subscription?.razorpaySubscriptionId) throw new NotFoundError("No active Razorpay subscription to cancel")
+		if (!subscription?.razorpaySubscriptionId) throw new NotFoundError("No Razorpay subscription to cancel")
+		const atPeriodEnd = subscription.status !== "PENDING"
 		if (!subscription.cancelAtPeriodEnd) {
-			await razorpayClient.cancelSubscription(subscription.razorpaySubscriptionId, true)
+			await razorpayClient.cancelSubscription(subscription.razorpaySubscriptionId, atPeriodEnd)
 			await prisma.$transaction([
-				prisma.subscription.update({
+				...(atPeriodEnd ? [prisma.subscription.update({
 					where: { id: subscription.id },
 					data: { cancelAtPeriodEnd: true },
-				}),
+				})] : []),
 				prisma.billingAuditEvent.create({
 					data: {
 						billingAccountId: subscription.billingAccountId,
 						action: "subscription.cancellation_requested",
 						actorType: "user",
 						actorId,
-						details: { subscriptionId: subscription.razorpaySubscriptionId, atPeriodEnd: true },
+						details: { subscriptionId: subscription.razorpaySubscriptionId, atPeriodEnd },
 					},
 				}),
 			])
 		}
-		return { cancellationPending: true, entitlementUnchanged: true }
+		return { cancellationPending: true, entitlementUnchanged: true, atPeriodEnd }
 	},
 
 	async reconcileWorkspace(workspaceId: string, actorId: string) {

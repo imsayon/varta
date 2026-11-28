@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5efe6" />
+    <meta name="varta-api-origin" content="" />
+    <title>Varta — Product notifications from one API</title>
+    <meta
+      name="description"
+      content="Send email, in-app notifications, and webhooks from one API. Set up your delivery rules and see what happened on each channel."
+    />
+    <link
+      rel="preload"
+      as="font"
+      href="/landing/instrument-sans.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="icon" href="/landing/varta.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/landing/theme.css" />
+    <link rel="stylesheet" href="/landing/folio.css" />
+    <noscript
+      ><style>
+        .reveal {
+          opacity: 1;
+          transform: none;
+        }
+        .journey,
+        .interlude {
+          height: auto;
+        }
+        .journey-sticky,
+        .interlude-sticky {
+          position: relative;
+          height: auto;
+        }
+        .header-tools button {
+          display: none;
+        }
+        .journey-reading {
+          display: block !important;
+        }
+        .journey-step {
+          display: none;
+        }
+      </style></noscript
+    >
+  </head>
+  <body>
+    <script>
+      try {
+        if (localStorage.getItem("varta-landing-motion") === "paused")
+          document.body.classList.add("grand-motion-off");
+      } catch {}
+    </script>
+    <a class="skip" href="#main-content">Skip to main content</a>
+    <div id="scrollProgress" aria-hidden="true"></div>
+    <header id="siteHeader">
+      <a class="brand" href="#top" aria-label="Varta top"
+        ><svg class="varta-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <use href="/landing/varta.svg#mark" />
+        </svg>
+        varta<span>.</span></a
+      >
+      <div class="header-divider"></div>
+      <span class="header-chapter" id="chapterIndicator">00 / Overview</span>
+      <nav class="header-links" aria-label="Sections">
+        <a href="#features">Use cases</a><a href="#how-it-works">How it works</a
+        ><a href="#analytics">Reports</a><a href="#durability">Retries</a
+        ><a href="#integration">Terminal</a><a href="#traces">Delivery history</a>
+      </nav>
+      <div class="header-tools">
+        <button
+          class="ui-btn ghost"
+          id="cmdOpen"
+          aria-haspopup="dialog"
+          aria-controls="commandOverlay"
+          aria-expanded="false"
+          title="Browse all sections"
+        >
+          Search <span class="hide-mobile">⌘ K</span></button
+        ><button
+          class="ui-btn ghost"
+          id="motionToggle"
+          aria-pressed="false"
+          title="Pause ambient motion"
+        >
+          ◌ <span class="hide-mobile">Motion</span></button
+        ><a href="/login" class="ui-btn ghost account-link">Sign in</a
+        ><a href="/signup" class="ui-btn primary account-link">Start free ↗</a>
+      </div>
+    </header>
+    <main id="main-content" tabindex="-1">
+      <section class="hero" id="top" data-chapter="00 / Overview">
+        <div class="container hero-layout">
+          <div class="hero-copy">
+            <h1>
+              Send notifications<br />
+              <span class="serif accent">from one API.</span>
+            </h1>
+          </div>
+          <div class="hero-summary">
+            <p class="hero-intro">
+              Send email, in-app messages, and webhooks when something happens in your product.
+              Choose the right channel and see what happened to each delivery.
+            </p>
+            <div class="hero-actions">
+              <a href="/signup" class="ui-btn primary">Start free ↗</a
+              ><a href="#integration" class="ui-btn ghost">Try the terminal ↓</a>
+            </div>
+          </div>
+        </div>
+        <figure
+          class="signal-field"
+          id="heroScene"
+          aria-label="One order update routed into three independent delivery channels"
+        >
+          <canvas
+            class="hero-canvas"
+            id="heroCanvas"
+            aria-hidden="true"
+          ></canvas>
+          <figcaption>
+            <span>Order update</span
+            ><small id="signalCaption">One update, three channels</small>
+          </figcaption>
+          <ol class="signal-ends">
+            <li>
+              <a href="#channel-email">Email <span>↗</span></a>
+            </li>
+            <li>
+              <a href="#channel-inapp">In-app <span>↗</span></a>
+            </li>
+            <li>
+              <a href="#channel-webhook">Webhook <span>↗</span></a>
+            </li>
+          </ol>
+        </figure>
+      </section>
+      <nav class="chapter-index container" aria-label="Explore Varta">
+        <a href="#how-it-works"><small>01 — 04</small>Follow an order ↓</a>
+        <a href="#composer"><small>05 — 08</small>Write a message ↓</a>
+        <a href="#traces"><small>09 — 13</small>Find a missing update ↓</a>
+      </nav>
+
+      <section
+        class="extended-section friction-chapter"
+        data-chapter="01 / Why Varta"
+        id="features"
+      >
+        <div class="container wide-folio">
+          <div class="chapter-label reveal">Why Varta</div>
+          <div class="friction-heading reveal">
+            <div>
+              <span class="giant-index">01.</span>
+              <h2 class="section-title">
+                See what happened<br /><span class="serif accent">to the update.</span>
+              </h2>
+            </div>
+            <p class="section-sub">
+              An order has shipped. Your customer wants the tracking details,
+              your warehouse needs the update, and support wants to know what
+              went out.
+            </p>
+          </div>
+          <div class="friction-layout">
+            <div class="friction-copy reveal">
+              <div
+                class="occasion-switch"
+                role="group"
+                aria-label="Customer question"
+              >
+                <button data-occasion="orders" aria-pressed="true">
+                  Orders</button
+                ><button data-occasion="welcome" aria-pressed="false">
+                  Onboarding</button
+                ><button data-occasion="billing" aria-pressed="false">
+                  Billing
+                </button>
+              </div>
+              <div class="occasion-answer" aria-live="polite">
+                <div class="friction-motto">“Where’s my <i>order?</i>”</div>
+                <p class="section-sub" id="occasionCopy">
+                  Put the shipping date in the customer’s inbox and app. If they
+                  ask support, the order’s message history is right there.
+                </p>
+                <a class="occasion-link" href="#channels"
+                  >See the shipping update ↗</a
+                >
+              </div>
+            </div>
+            <div class="friction-table reveal" id="frictionTable">
+              <div class="friction-table-top">
+                <span>WITHOUT VARTA</span><span>WITH VARTA</span>
+              </div>
+              <button class="friction-row" data-friction="routing">
+                <span class="f-old"
+                  ><small>01 · ROUTING</small
+                  ><strong>Which channel should we use?</strong></span
+                ><span class="f-arrow">↝</span
+                ><span class="f-new"
+                  ><strong>Choose once</strong
+                  ><small>Follow each customer’s preferences</small></span
+                >
+              </button>
+              <button class="friction-row" data-friction="queues">
+                <span class="f-old"
+                  ><small>02 · QUEUES</small
+                  ><strong>Did we save the update?</strong></span
+                ><span class="f-arrow">↝</span
+                ><span class="f-new"
+                  ><strong>Keep a copy</strong
+                  ><small>Pick up after an interruption</small></span
+                >
+              </button>
+              <button class="friction-row" data-friction="retries">
+                <span class="f-old"
+                  ><small>03 · RETRIES</small
+                  ><strong>Should we send it again?</strong></span
+                ><span class="f-arrow">↝</span
+                ><span class="f-new"
+                  ><strong>Retry automatically</strong
+                  ><small>See when a send needs attention</small></span
+                >
+              </button>
+              <button class="friction-row" data-friction="channels">
+                <span class="f-old"
+                  ><small>04 · CHANNELS</small
+                  ><strong>Who else needs to know?</strong></span
+                ><span class="f-arrow">↝</span
+                ><span class="f-new"
+                  ><strong>Update everyone at once</strong
+                  ><small>Email · In-app · Webhook</small></span
+                >
+              </button>
+              <button class="friction-row" data-friction="evidence">
+                <span class="f-old"
+                  ><small>05 · EVIDENCE</small
+                  ><strong>What happened to the email?</strong></span
+                ><span class="f-arrow">↝</span
+                ><span class="f-new"
+                  ><strong>Look up its history</strong
+                  ><small>See the reply from the email service</small></span
+                >
+              </button>
+              <div class="friction-footer">
+                <span class="signal-indicator"><i></i> COMMON QUESTIONS</span
+                ><span id="frictionCaption"
+                  >Choose a question to see how it works.</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="journey"
+        id="how-it-works"
+        data-chapter="02 / How it works"
+      >
+        <div class="journey-sticky">
+          <div class="container journey-layout">
+            <div class="journey-copy">
+              <div class="chapter-label">How it works</div>
+              <div class="journey-number" id="journeyNumber">01</div>
+              <h2 class="journey-heading">
+                Follow the<br /><span class="serif accent">order.</span>
+              </h2>
+              <div class="journey-step" aria-live="polite">
+                <div class="eyebrow" id="storyEyebrow">01 / ORDER SHIPPED</div>
+                <h3 id="storyTitle">The parcel leaves the warehouse.</h3>
+                <p id="storyBody">
+                  Your store tells Varta that order {{orderId}} shipped. The update is
+                  saved before the first message goes out.
+                </p>
+              </div>
+              <ol class="journey-reading">
+                <li>
+                  <b>Accept the order update.</b> Save the request before
+                  sending.
+                </li>
+                <li>
+                  <b>Choose its channels.</b> Match the subscriber to a route.
+                </li>
+                <li>
+                  <b>Send each message.</b> Track each channel independently.
+                </li>
+                <li>
+                  <b>Inspect the outcome.</b> Check attempts, retries and
+                  responses.
+                </li>
+              </ol>
+              <div class="journey-indicators" id="journeyDots">
+                <button aria-label="Order shipped" class="active"></button
+                ><button aria-label="Choose channels"></button
+                ><button aria-label="Send updates"></button
+                ><button aria-label="See the result"></button>
+              </div>
+            </div>
+            <div class="system-board">
+              <div class="board-top">
+                <span class="mono">CUSTOMER UPDATE / DELIVERY FLOW</span
+                ><span class="board-live"
+                  ><span class="mini-dot"></span>Product overview</span
+                >
+              </div>
+              <svg
+                class="system-edges"
+                viewBox="0 0 1000 550"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  class="edge-path"
+                  d="M200 260 C315 260 315 260 435 260 S565 260 665 145 S785 145 850 145"
+                />
+                <path
+                  class="edge-path"
+                  d="M435 260 C570 260 570 295 670 292 S785 292 850 292"
+                />
+                <path
+                  class="edge-path"
+                  d="M435 260 C570 260 570 400 670 428 S785 428 850 428"
+                />
+                <path
+                  class="edge-animated"
+                  pathLength="1000"
+                  id="journeyPathA"
+                  d="M200 260 C315 260 315 260 435 260 S565 260 665 145 S785 145 850 145"
+                />
+                <path
+                  class="edge-animated"
+                  pathLength="1000"
+                  id="journeyPathB"
+                  d="M435 260 C570 260 570 295 670 292 S785 292 850 292"
+                />
+                <path
+                  class="edge-animated"
+                  pathLength="1000"
+                  id="journeyPathC"
+                  d="M435 260 C570 260 570 400 670 428 S785 428 850 428"
+                />
+              </svg>
+              <div class="system-node sys-in on" id="storyNode0">
+                <span class="mono">01 / ACCEPT</span><strong>Request</strong
+                ><small>workspace API</small>
+              </div>
+              <div class="system-node sys-rule" id="storyNode1">
+                <span class="mono">02 / ROUTE</span><strong>Rules</strong
+                ><small>subscriber preferences</small>
+              </div>
+              <div class="system-node sys-email" id="storyNode2">
+                <span class="mono">03 / EMAIL</span><strong>Attempt</strong
+                ><small>provider response</small>
+              </div>
+              <div class="system-node sys-app" id="storyNode3">
+                <span class="mono">04 / IN-APP</span
+                ><strong>In-app</strong><small>saved for the feed</small>
+              </div>
+              <div class="system-node sys-hook" id="storyNode4">
+                <span class="mono">05 / RECORD</span><strong>History</strong
+                ><small>known outcome</small>
+              </div>
+              <div class="board-caption">
+                <span>MOVE THROUGH THE STORY ↓</span
+                ><span id="storyProgressText">PROGRESS 00%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="extended-section rules-chapter"
+        data-chapter="03 / Message routing"
+        id="rulebook"
+      >
+        <div class="container">
+          <div class="chapter-label reveal">Message routing</div>
+          <div class="extended-heading reveal">
+            <h2 class="section-title">
+              Route by subscriber preferences
+            </h2>
+            <p class="section-sub">
+              Explore an example rule and see how subscriber preferences affect
+              the channels selected for an update.
+            </p>
+          </div>
+          <div class="rules-shell reveal" id="rulesShell">
+            <div class="rules-toolbar">
+              <span><b class="mini-dot"></b> EXAMPLE ROUTING RULE</span>
+              <div
+                aria-label="Subscriber plan"
+                class="segmented tiny-segment"
+                role="group"
+              >
+                <button class="active" data-tier="pro">PRO</button
+                ><button data-tier="free">FREE</button
+                ><button data-tier="trial">TRIAL</button>
+              </div>
+            </div>
+            <div class="rules-columns">
+              <div class="rules-input">
+                <div class="eyebrow">Example event</div>
+                <div class="rules-input-title">
+                  Payment reminder <span class="mini-dot"></span>
+                </div>
+                <p>This customer needs a payment reminder.</p>
+                <details class="technical-detail">
+                  <summary>View customer data</summary>
+                  <pre class="data-code" id="ruleInputCode">
+{
+  "event": "user.payment_failed",
+  "subscriber": {
+    "plan": "pro",
+    "channelOptOuts": []
+  }
+}</pre>
+                </details>
+                <div class="rule-guard">
+                  <span class="eyebrow">Customer preferences</span>
+                  <p>
+                    <label class="optout"
+                      ><input type="checkbox" id="muteEmail" /> Customer opted
+                      out of email</label
+                    >
+                  </p>
+                </div>
+              </div>
+              <div class="rules-tree">
+                <div class="eyebrow">Choose the first matching audience</div>
+                <div aria-hidden="true" class="rule-path-line"></div>
+                <div class="rule-decision" id="ruleDecision1">
+                  <div><b>01</b><span>Pro customers</span></div>
+                  <em id="ruleDecision1Status">Matched</em>
+                </div>
+                <div class="rule-decision" id="ruleDecision2">
+                  <div><b>02</b><span>Trial customers</span></div>
+                  <em id="ruleDecision2Status">SKIP</em>
+                </div>
+                <div class="rule-decision" id="ruleDecision3">
+                  <div><b>03</b><span>Everyone else</span></div>
+                  <em id="ruleDecision3Status">SKIP</em>
+                </div>
+                <div class="route-out">
+                  <div class="eyebrow">Send the reminder by</div>
+                  <div class="resolved-channels" id="resolvedChannels"></div>
+                  <div class="route-mini-wave">
+                    <svg
+                      aria-hidden="true"
+                      preserveaspectratio="none"
+                      viewbox="0 0 460 96"
+                    >
+                      <path
+                        d="M0 64 C100 63 100 9 220 48 S340 77 460 26"
+                      ></path>
+                      <path
+                        d="M0 78 C110 72 110 38 220 65 S350 55 460 40"
+                      ></path>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <div class="rules-code">
+                <div class="eyebrow">Illustrative message preview</div>
+                <div class="reminder-preview">
+                  <small>Billing reminder</small>
+                  <h3>Let’s get your payment sorted.</h3>
+                  <p>You can update your payment details in your account.</p>
+                </div>
+                <p id="routeSummary" aria-live="polite"></p>
+                <details class="technical-detail">
+                  <summary>View routing rule</summary>
+                  <pre class="syntax-code" id="rulesJson">{}</pre>
+                </details>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="extended-section durability-chapter" data-chapter="04 / Delivery reliability" id="durability">
+  <div class="container">
+    <div class="chapter-label reveal">Delivery reliability</div>
+    <div class="extended-heading reveal">
+      <h2 class="section-title">A slow provider<br /><span class="serif accent">doesn’t stop the rest.</span></h2>
+      <p class="section-sub">Varta saves accepted work, dispatches each selected channel independently, and records the provider response for your team.</p>
+    </div>
+    <div class="durability-grid reveal">
+      <div class="durability-topology panel-folio">
+        <div class="folio-panel-head"><span><i class="mini-dot"></i> HOW A MESSAGE MOVES</span><span>PRODUCT FLOW</span></div>
+        <div class="durability-system">
+          <div class="durability-link"></div>
+          <div class="durability-tile d-ingest"><small>01 / ACCEPT</small><strong>Save the request</strong><span>Validate workspace access</span><i></i></div>
+          <div class="durability-tile d-db"><small>02 / ROUTE</small><strong>Choose channels</strong><span>Apply rules and preferences</span><i></i></div>
+          <div class="durability-tile d-outbox"><small>03 / QUEUE</small><strong>Keep the work</strong><span>Prepare independent deliveries</span><i></i></div>
+          <div class="durability-tile d-queue"><small>04 / ATTEMPT</small><strong>Contact providers</strong><span>Retry eligible failures</span><i></i></div>
+          <div class="durability-tile d-worker"><small>05 / RECORD</small><strong>Show the outcome</strong><span>Keep each response visible</span><i></i></div>
+        </div>
+        <div class="durability-bottom"><span>Accepted work is durable before downstream delivery begins.</span></div>
+      </div>
+      <aside class="failure-console panel-folio">
+        <div class="folio-panel-head"><span>INDEPENDENT CHANNELS</span><span class="status-pill">BY DESIGN</span></div>
+        <div class="failure-content">
+          <div class="eyebrow">When a provider is slow</div>
+          <h3 class="failure-copy">One channel can recover on its own.</h3>
+          <div class="scenario-options" role="group" aria-label="Explore delivery outcomes">
+            <button class="ui-btn" type="button" aria-pressed="true" data-retry="retry">Temporary outage</button>
+            <button class="ui-btn" type="button" aria-pressed="false" data-retry="stop">Attempts exhausted</button>
+          </div>
+          <p id="retryExplanation" aria-live="polite">A temporary email outage can be retried while an in-app update remains available.</p>
+          <ul class="durability-points">
+            <li>Each channel has its own delivery state.</li>
+            <li>Retryable errors follow the configured policy.</li>
+            <li>Provider acceptance and customer receipt stay distinct.</li>
+          </ul>
+          <a class="ui-btn primary" href="/login?from=%2Fnotifications">Open delivery history ↗</a>
+        </div>
+      </aside>
+    </div>
+    <div class="queue-view reveal panel-folio">
+      <div class="folio-panel-head"><span><i class="mini-dot"></i> WHAT THE RECORD KEEPS</span><span>WORKSPACE HISTORY</span></div>
+      <div class="queue-columns">
+        <div class="queue-info">
+          <div class="eyebrow">A clear answer for support</div>
+          <h3>See what happened<br />to each message.</h3>
+          <p>Find the accepted request, its selected channels, each attempt, and the response Varta recorded. Use the record to answer customer questions with evidence.</p>
+          <div class="queue-track"><span>ACCEPTED</span><span>ROUTED</span><span>ATTEMPTED</span><span>RECORDED</span></div>
+        </div>
+        <dl class="record-facts">
+          <div><dt>Request</dt><dd>What your application asked Varta to send</dd></div>
+          <div><dt>Attempts</dt><dd>What each delivery provider returned</dd></div>
+          <div><dt>Outcome</dt><dd>What Varta knows, and what it cannot confirm</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+      <section class="analytics" id="analytics" data-chapter="05 / Delivery reports">
+  <div class="container">
+    <div class="chapter-label reveal">Delivery reports</div>
+    <div class="analytic-heading">
+      <h2 class="section-title reveal">Track delivery across channels</h2>
+      <p class="section-sub reveal" data-delay="1">Compare delivery activity over time and see which channels need attention.</p>
+    </div>
+    <div class="report-board reveal">
+      <div class="report-board-head"><span>WORKSPACE ANALYTICS</span><span>CONNECTED ACCOUNT DATA</span></div>
+      <div class="report-grid">
+        <article><span class="report-index">01 / VOLUME</span><h3>Accepted requests</h3><p>Track notification activity over a period you choose.</p></article>
+        <article><span class="report-index">02 / CHANNELS</span><h3>Delivery outcomes</h3><p>Compare email, in-app, and webhook attempts separately.</p></article>
+        <article><span class="report-index">03 / RETRIES</span><h3>Provider response</h3><p>See where retries happen and which attempts need attention.</p></article>
+        <article><span class="report-index">04 / ACTIVITY</span><h3>Recent changes</h3><p>Use the same workspace history to investigate a customer question.</p></article>
+      </div>
+      <div class="report-board-foot"><p>Open your workspace for delivery trends and channel breakdowns.</p><a class="ui-btn primary" href="/login?from=%2Fanalytics">Sign in to view your reports ↗</a></div>
+    </div>
+  </div>
+</section>
+
+      <section
+        class="extended-section channel-chapter"
+        data-chapter="06 / Channels"
+        id="channels"
+      >
+        <div class="container">
+          <div class="chapter-label reveal">Channels</div>
+          <div class="channel-head reveal">
+            <h2 class="section-title">
+              One order.<br /><span class="serif accent">Three arrivals.</span>
+            </h2>
+            <p class="section-sub">
+              One order can become a message in someone’s inbox, an update
+              inside your app, and a signed request to your fulfillment partner.
+            </p>
+            <nav class="channel-tabs" aria-label="Channel previews">
+              <a href="#channel-email">Email</a
+              ><a href="#channel-inapp">In-app</a
+              ><a href="#channel-webhook">Webhook</a>
+            </nav>
+          </div>
+          <div class="channel-panorama reveal">
+            <div class="panorama-grid">
+              <div
+                id="channel-email"
+                class="channel-anchor"
+                aria-hidden="true"
+              ></div>
+              <a
+                href="#composer"
+                class="channel-world c-mail"
+                data-preview="email"
+              >
+                <div class="world-top">
+                  <span>01 / EMAIL</span><span>↗</span>
+                </div>
+                <div class="mail-paper">
+                  <div class="mail-head">
+                    <span class="mail-avatar"
+                      ><svg
+                        class="varta-mark"
+                        viewBox="0 0 64 64"
+                        aria-hidden="true"
+                      >
+                        <use href="/landing/varta.svg#mark" /></svg
+                    ></span>
+                    <div>
+                      Varta notifications<small>Example preview · not sent</small>
+                    </div>
+                  </div>
+                  <span class="mail-overline">ORDER UPDATE</span
+                  ><strong data-message="subject"
+                    >Your order update</strong
+                  >
+                  <p data-message="body">
+                    Hi {{firstName}}, order {{orderId}} arrives {{deliveryDate}}.
+                  </p>
+                  <div class="mail-cta">Track your order ↗</div>
+                </div>
+                <div class="world-foot">
+                  <strong>An inbox update</strong>
+                  <p>
+                    Your customer gets the order details in a message they can
+                    return to.
+                  </p>
+                  <span>Open the email composer ↗</span>
+                </div>
+              </a>
+              <div
+                id="channel-inapp"
+                class="channel-anchor"
+                aria-hidden="true"
+              ></div>
+              <a
+                href="#composer"
+                class="channel-world c-inapp"
+                data-preview="inapp"
+              >
+                <div class="world-top">
+                  <span>02 / IN-APP</span><span>↗</span>
+                </div>
+                <div class="phone-shell">
+                  <div class="phone-status">APP PREVIEW <span>●●●</span></div>
+                  <div class="phone-banner">
+                    <div class="mail-avatar">
+                      <svg
+                        class="varta-mark"
+                        viewBox="0 0 64 64"
+                        aria-hidden="true"
+                      >
+                        <use href="/landing/varta.svg#mark" />
+                      </svg>
+                    </div>
+                    <div>
+                      <small>MESSAGE PREVIEW · NOT SENT</small
+                      ><strong data-message="subject"
+                        >Your order update</strong
+                      >
+                      <p data-message="body">
+                        Hi {{firstName}}, order {{orderId}} arrives {{deliveryDate}}.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="phone-list"><i></i><i></i><i></i></div>
+                  <div class="phone-home"></div>
+                </div>
+                <div class="world-foot">
+                  <strong>An in-app update</strong>
+                  <p>
+                    Keep the message in their feed so they can pick up where
+                    they left off.
+                  </p>
+                  <span>Open the in-app composer ↗</span>
+                </div>
+              </a>
+              <div
+                id="channel-webhook"
+                class="channel-anchor"
+                aria-hidden="true"
+              ></div>
+              <a
+                href="#traces"
+                class="channel-world c-webhook"
+                data-preview="webhook"
+              >
+                <div class="world-top">
+                  <span>03 / WEBHOOK</span><span>↗</span>
+                </div>
+                <div class="webhook-terminal">
+                  <div class="terminal-chrome">
+                    <i></i><i></i><i></i><span>outbound-request.log</span>
+                  </div>
+                  <pre><span class="dim">POST</span> $YOUR_WEBHOOK_URL
+<span class="green">SIGNED REQUEST</span>
+
+{
+  <span class="orange">"event"</span>: "order.shipped",
+  <span class="orange">"orderId"</span>: "<span data-var="order">{{orderId}}</span>"
+}
+
+<span class="dim">example request shape · not sent</span></pre>
+                </div>
+                <div class="world-foot">
+                  <strong>A fulfillment update</strong>
+                  <p>
+                    Send the order to another service and inspect the response
+                    it returns.
+                  </p>
+                  <span>See how responses are recorded ↗</span>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="workflow-section" id="demo" data-chapter="07 / Orchestration">
+  <div class="container">
+    <div class="chapter-label reveal">Orchestration</div>
+    <div class="workflow-intro">
+      <h2 class="section-title reveal">From request to delivery</h2>
+      <p class="section-sub reveal" data-delay="1">Select a step to see how Varta accepts a request, chooses channels, and records each attempt.</p>
+    </div>
+    <div class="workbench reveal">
+      <div class="work-toolbar">
+        <div class="work-tabs"><span class="mini-dot"></span><strong style="font-size:12px">Notification lifecycle</strong><span class="status-pill">PRODUCT OVERVIEW</span></div>
+        <span class="eyebrow">Select a step to learn more</span>
+      </div>
+      <div class="workbench-main">
+        <div class="flow-canvas" id="flowCanvas">
+          <svg class="flow-svg" viewBox="0 0 1100 600" preserveAspectRatio="none" aria-hidden="true">
+            <path class="flowline" d="M240 300 C295 300 355 300 425 300" />
+            <path class="flowline" d="M530 300 C645 300 705 125 850 125" />
+            <path class="flowline blue" d="M530 300 C645 300 705 300 850 300" />
+            <path class="flowline green" d="M530 300 C645 300 705 475 850 475" />
+          </svg>
+          <button type="button" class="wf-node node-trigger selected" data-node="trigger"><span class="node-status"></span><span class="node-icon">↗</span><strong>Accept request</strong><small>Workspace API</small></button>
+          <button type="button" class="wf-node node-rule" data-node="rule"><span class="node-status"></span><span class="node-icon">⎇</span><strong>Choose route</strong><small>Rules and preferences</small></button>
+          <button type="button" class="wf-node node-email" data-node="email"><span class="node-status"></span><span class="node-icon">✉</span><strong>Email</strong><small>Provider attempt</small></button>
+          <button type="button" class="wf-node node-inapp" data-node="inapp"><span class="node-status"></span><span class="node-icon">▣</span><strong>In-app</strong><small>Saved to the feed</small></button>
+          <button type="button" class="wf-node node-webhook" data-node="webhook"><span class="node-status"></span><span class="node-icon">⌁</span><strong>Webhook</strong><small>Signed request</small></button>
+          <span class="flow-overlay-label">Product flow · no request sent</span>
+        </div>
+        <aside class="inspector" id="nodeInspector">
+          <div><div class="eyebrow">Delivery step / <span id="nodeIndex">01</span></div><h3 class="inspector-title" id="nodeTitle">Accept request</h3><p class="inspector-hint" id="nodeDesc">Varta validates the workspace and saves accepted work before delivery begins.</p></div>
+          <div><div class="eyebrow">What happens here</div><dl class="keyvals" id="nodeDetails"></dl></div>
+          <div class="node-overview-note"><span class="mini-dot"></span><span id="nodeStateDesc">This walkthrough is informational. Sign in to send a message from Studio.</span></div>
+        </aside>
+      </div>
+      <div class="sim-footer lifecycle-footer">
+        <div><div class="eyebrow">THE RECORD SEPARATES</div><div class="lifecycle-facts"><span>Request accepted</span><span>Provider response</span><span>Customer read</span></div></div>
+        <p>Varta can report the first two from its own records. A provider response does not confirm that a person opened the message.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+      <section
+        class="extended-section composer-chapter"
+        data-chapter="08 / Message editor"
+        id="composer"
+      >
+        <div class="container">
+          <div class="chapter-label reveal">Message editor</div>
+          <div class="composer-title-row reveal">
+            <h2 class="section-title">
+              Preview the message before you send
+            </h2>
+            <p class="section-sub">
+              Edit the message and see it in email and in-app layouts. Continue
+              to Studio to select a template and recipient before sending.
+            </p>
+          </div>
+          <div class="composer-app reveal" id="composerApp" data-mode="both">
+            <div class="composer-top">
+              <div><span class="mini-dot"></span> Shipping update</div>
+              <div class="composer-view-switch" role="group">
+                <button aria-pressed="false" data-composer-mode="email">
+                  Email</button
+                ><button aria-pressed="false" data-composer-mode="inapp">
+                  In-app</button
+                ><button
+                  class="active"
+                  aria-pressed="true"
+                  data-composer-mode="both"
+                >
+                  Both
+                </button>
+              </div>
+              <span class="status-pill">PREVIEW · NO SEND</span>
+            </div>
+            <div class="composer-main">
+              <div class="composer-inputs">
+                <div class="eyebrow">Your draft</div>
+                <h3>Write your<br />shipping update.</h3>
+                <label
+                  >Headline<input
+                    id="composerSubject"
+                    maxlength="72"
+                    value="Your order update"
+                /></label>
+                <label
+                  >Message<textarea id="composerBody" rows="3" maxlength="200">
+Hi {{firstName}}, order {{orderId}} arrives {{deliveryDate}}.</textarea>
+                </label>
+                <label
+                  >First name<input
+                    aria-label="First name in template"
+                    id="composerName"
+                    maxlength="24"
+                    value="{{firstName}}" /></label
+                ><label
+                  >Order ID<input
+                    aria-label="Order ID in template"
+                    id="composerOrder"
+                    maxlength="16"
+                    value="{{orderId}}" /></label
+                ><label
+                  >Delivery date<input
+                    aria-label="Delivery date in template"
+                    id="composerDate"
+                    maxlength="24"
+                    value="{{deliveryDate}}"
+                /></label>
+                <div
+                  class="variable-chips"
+                  aria-label="Insert a detail into the message"
+                >
+                  <button type="button" data-insert="firstName">
+                    {{firstName}}</button
+                  ><button type="button" data-insert="orderId">
+                    {{orderId}}</button
+                  ><button type="button" data-insert="deliveryDate">
+                    {{deliveryDate}}
+                  </button>
+                </div>
+                <p>This draft stays in your browser tab.</p>
+              </div>
+              <div class="composer-previews">
+                <div class="composer-email">
+                  <div class="composer-meta">
+                    <span>EMAIL / RENDERED VIEW</span><span>↗</span>
+                  </div>
+                  <div class="preview-letter">
+                    <div class="preview-letter-brand">
+                      <svg
+                        class="varta-mark"
+                        viewBox="0 0 64 64"
+                        aria-hidden="true"
+                      >
+                        <use href="/landing/varta.svg#mark" />
+                      </svg>
+                      varta<span>.</span>
+                    </div>
+                    <div class="letter-line"></div>
+                    <p>ORDER STATUS</p>
+                    <h3 data-message="subject">Your order update</h3>
+                    <p data-message="body">
+                      Hi {{firstName}}, order {{orderId}} arrives {{deliveryDate}}.
+                    </p>
+                    <span class="mail-cta"
+                      >Order <span data-var="order">{{orderId}}</span></span
+                    >
+                  </div>
+                </div>
+                <div class="composer-inapp">
+                  <div class="composer-meta">
+                    <span>IN-APP / MESSAGE PREVIEW</span><span>↗</span>
+                  </div>
+                  <div class="inapp-notification">
+                    <span class="mini-dot"></span>
+                    <div>
+                      <small>MESSAGE PREVIEW · NOT SENT</small
+                      ><strong data-message="subject"
+                        >Your order update</strong
+                      >
+                      <p data-message="body">
+                        Hi {{firstName}}, order {{orderId}} arrives {{deliveryDate}}.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="inapp-skeleton"><i></i><i></i><i></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="composer-footer">
+              <span>Preview only · not sent</span
+              ><button type="button" class="ui-btn primary" id="composerToTerminal"
+                >Use this draft in the terminal ↓</button
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="interlude"
+        id="interlude"
+        data-chapter="09 / Customer support"
+      >
+        <div class="interlude-inner" id="interludeSticky">
+          <div class="interlude-ring"></div>
+          <div class="interlude-ring"></div>
+          <div class="interlude-ring"></div>
+          <div class="interlude-rows">
+            <div class="interlude-band" id="interludeBandA">
+              SIGNAL / SIGNAL / SIGNAL /
+            </div>
+            <div class="interlude-band outline" id="interludeBandB">
+              TRACE / TRACE / TRACE /
+            </div>
+            <div class="interlude-band" id="interludeBandC">
+              RESPOND / RESPOND /
+            </div>
+          </div>
+          <div class="interlude-center">
+            <div class="eyebrow">09 / DELIVERY HISTORY</div>
+            <h2>
+              Every update has <span class="serif accent">a history.</span>
+            </h2>
+            <p>
+              When a customer asks about a missing update, open its history. See
+              which channel ran, where it waited, and how the provider
+              responded.
+            </p>
+          </div>
+          <div class="interlude-meta">
+            <span>VARTA / DELIVERY HISTORY</span
+            ><span>SCROLL TO FOLLOW THE SIGNAL ↓</span>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="extended-section api-chapter"
+        data-chapter="10 / API quickstart"
+        id="integration"
+      >
+        <div class="container">
+          <div class="chapter-label reveal">API quickstart</div>
+          <div class="api-head reveal">
+            <div>
+              <h2 class="section-title">
+                Write a notification draft
+              </h2>
+            </div>
+            <p class="section-sub">
+              Write the values your message needs. Take the draft into Studio
+              to choose a real template and recipient, then review before sending.
+            </p>
+          </div>
+          <div class="api-console reveal" id="apiConsole">
+            <div class="api-top">
+              <span class="mini-dot"></span> Message workbench · draft only
+              <div>
+                <button class="ui-btn ghost" id="apiCopy">Copy command</button
+                ><button class="ui-btn primary" id="apiContinue">Continue in Studio ↗</button>
+              </div>
+            </div>
+            <div class="api-grid">
+              <div class="api-editor">
+                <div class="eyebrow">REQUEST / JSON</div>
+                <div class="api-endpoint">
+                  <span>POST</span>
+                  /api/v1/workspaces/:workspaceId/notifications/trigger
+                </div>
+                <label class="mono-label" for="apiPayloadInput">MESSAGE VALUES / JSON</label>
+                <div class="code-window">
+                  <div><i></i><i></i><i></i><span>payload.json</span></div>
+                  <textarea id="apiPayloadInput" maxlength="16384" aria-label="Message values as JSON" spellcheck="false">{}</textarea>
+                </div>
+                <label class="mono-label" for="apiChannelSelect">CHANNEL / OPTIONAL</label>
+                <select id="apiChannelSelect" aria-label="Optional message channel">
+                  <option value="">Use template settings</option>
+                  <option value="EMAIL">Email</option>
+                  <option value="IN_APP">In-app</option>
+                  <option value="WEBHOOK">Webhook</option>
+                </select>
+              <p class="api-note" id="apiDraftMessage" aria-live="polite">
+                Nothing has been sent. Continue to Studio to select a workspace, template, and recipient.
+              </p>
+              </div>
+              <div class="api-responses">
+                <div class="eyebrow">DRAFT PREVIEW · NOT SENT</div>
+                <div class="response-sheen">
+                  <div class="api-status-row">
+                    <span class="status-pill" id="apiStatusBadge">DRAFT</span>
+                    <span>For Studio</span>
+                  </div>
+                  <pre id="apiResponseBody">{"payload":{}}</pre>
+                </div>
+                <details class="api-command-details">
+                  <summary>View API command</summary>
+                  <pre id="apiCommandPreview" aria-label="API command preview"></pre>
+                </details>
+                <div class="api-acceptance">
+                  <div>
+                    <span>Template and recipient</span><strong>Choose in Studio</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p class="container setup-note">
+        For your first real send, create a workspace, subscriber and template.
+        Configure the channel provider and grant your API key the
+        <code>notifications:trigger</code> scope. Your landing draft stays in
+        this browser tab until you review it in Studio.
+      </p>
+      <section class="trace" id="traces" data-chapter="11 / Delivery history">
+  <div class="container">
+    <div class="chapter-label reveal">Delivery history</div>
+    <div class="trace-head">
+      <h2 class="section-title reveal">Find out where a delivery stopped</h2>
+      <p class="section-sub reveal" data-delay="1">Open the notification to see the channel, each attempt, and the provider’s reply.</p>
+    </div>
+    <div class="trace-console reveal trace-explainer">
+      <section class="trace-col">
+        <div class="trace-col-head">YOUR WORKSPACE</div>
+        <div class="history-empty">
+          <span class="eyebrow">PRIVATE DELIVERY HISTORY</span>
+          <h3>Your records stay in your account.</h3>
+          <p>Sign in to search notifications and inspect the events your workspace has actually sent.</p>
+          <a class="ui-btn primary" href="/login?from=%2Fnotifications">Open notifications ↗</a>
+        </div>
+      </section>
+      <section class="trace-col">
+        <div class="trace-col-head">DELIVERY WATERFALL <small>Stage order</small></div>
+        <div class="trace-flow" role="group" aria-label="Delivery record stages">
+          <button type="button" data-trace-stage="accepted" aria-pressed="true"><span>01</span><strong>Accepted</strong><small>Varta saved the request</small><span class="trace-runway" aria-hidden="true"><i style="--step:0"></i></span></button>
+          <button type="button" data-trace-stage="routed" aria-pressed="false"><span>02</span><strong>Routed</strong><small>Rules selected channels</small><span class="trace-runway" aria-hidden="true"><i style="--step:1"></i></span></button>
+          <button type="button" data-trace-stage="attempted" aria-pressed="false"><span>03</span><strong>Attempted</strong><small>A channel provider was called</small><span class="trace-runway" aria-hidden="true"><i style="--step:2"></i></span></button>
+          <button type="button" data-trace-stage="recorded" aria-pressed="false"><span>04</span><strong>Recorded</strong><small>The known outcome was saved</small><span class="trace-runway" aria-hidden="true"><i style="--step:3"></i></span></button>
+        </div>
+        <output class="trace-stage-note" id="traceStageNote" aria-live="polite">Acceptance means Varta saved the request for processing. It does not mean a provider delivered it.</output>
+      </section>
+      <aside class="trace-col trace-truth">
+        <div class="trace-col-head">WHAT VARTA KNOWS</div>
+        <div class="trace-truth-body">
+          <p><b>Provider acceptance</b><span>A response from the service Varta contacted.</span></p>
+          <p><b>Customer delivery</b><span>Not confirmed by provider acceptance alone.</span></p>
+          <p><b>Customer read</b><span>Only available when the destination reports it.</span></p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+      <section
+        class="extended-section trust-chapter"
+        data-chapter="12 / Reliability"
+        id="reliability"
+      >
+        <div class="container">
+          <div class="chapter-label reveal">Reliability</div>
+          <div class="trust-head reveal">
+            <h2 class="section-title">
+              Control access and protect deliveries
+            </h2>
+            <p class="section-sub">
+              Control which tools can send on your behalf. Keep updates
+              available when a customer reconnects.
+            </p>
+          </div>
+          <div class="trust-grid reveal">
+            <div class="trust-cards">
+              <button class="trust-card selected" data-trust="keys">
+                <span>01 / AUTHORIZATION</span><strong>Scoped API keys</strong>
+                <p>
+                  Choose what each key can do. Revoke access when a team or tool
+                  no longer needs it.
+                </p>
+                <em>Explore ↗</em></button
+              ><button class="trust-card" data-trust="outbox">
+                <span>02 / DURABILITY</span
+                ><strong>Saved before sending</strong>
+                <p>
+                  A saved update can still go out after a service interruption.
+                </p>
+                <em>Explore ↗</em></button
+              ><button class="trust-card" data-trust="realtime">
+                <span>03 / REALTIME</span><strong>Catch up on return</strong>
+                <p>
+                  Customers can catch up on in-app updates when they reconnect.
+                </p>
+                <em>Explore ↗</em></button
+              ><button class="trust-card" data-trust="webhook">
+                <span>04 / SECURITY</span><strong>Signed webhooks</strong>
+                <p>
+                  Your partners can check that an incoming update came from
+                  Varta.
+                </p>
+                <em>Explore ↗</em>
+              </button>
+            </div>
+            <div class="trust-stage panel-folio">
+              <div class="folio-panel-head">
+                <span>RELIABILITY NOTEBOOK</span><span>Choose a safeguard</span>
+              </div>
+              <div aria-hidden="true" class="trust-orbit">
+                <div class="trust-orbit-ring t-o1"></div>
+                <div class="trust-orbit-ring t-o2"></div>
+                <div class="trust-orbit-ring t-o3"></div>
+                <div class="trust-orbit-core">
+                  <svg
+                    class="varta-mark"
+                    viewBox="0 0 64 64"
+                    aria-hidden="true"
+                  >
+                    <use href="/landing/varta.svg#mark" />
+                  </svg>
+                </div>
+              </div>
+              <div class="trust-explain">
+                <span class="eyebrow" id="trustKicker">AUTHORIZATION / 01</span>
+                <h3 id="trustTitle">You decide who can send.</h3>
+                <p id="trustDesc">
+                  A key only works in its own workspace, with the permissions
+                  your team gave it.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="finale" id="pricing" data-chapter="13 / Plans">
+  <canvas id="footerCanvas" aria-hidden="true"></canvas>
+  <div class="container">
+    <h2 class="reveal" data-delay="1">Plans and pricing</h2>
+    <p class="reveal" data-delay="2">Start with 20,000 notification runs a month. Upgrade for higher volume and more workspaces.</p>
+    <div class="pricing-grid reveal" aria-label="Varta plans">
+      <article class="pricing-card">
+        <h3>Free</h3><p>Set up and send your first product notifications.</p>
+        <div class="pricing-price">₹0 <span>/ month</span></div>
+        <ul><li>20,000 notification runs / month</li><li>5,000 subscribers</li><li>10 requests / second</li><li>3 workspaces · 5 members</li></ul>
+        <a class="ui-btn" href="/signup">Create a free account ↗</a>
+      </article>
+      <article class="pricing-card pricing-card-featured">
+        <h3>Plus</h3><p>Send to a larger audience across more workspaces.</p>
+        <div class="pricing-price">₹699 <span>/ month</span></div>
+        <ul><li>200,000 notification runs / month</li><li>50,000 subscribers</li><li>60 requests / second</li><li>5 workspaces · 15 members</li></ul>
+        <a class="ui-btn primary" href="/signup?from=%2Fsettings%2Fbilling%3Fplan%3Dplus">Choose Plus ↗</a>
+      </article>
+      <article class="pricing-card">
+        <h3>Business</h3><p>Handle sustained volume and higher traffic peaks.</p>
+        <div class="pricing-price">₹4,499 <span>/ month</span></div>
+        <ul><li>1,000,000 notification runs / month</li><li>500,000 subscribers</li><li>200 requests / second</li><li>15 workspaces · 30 members</li></ul>
+        <a class="ui-btn" href="/signup?from=%2Fsettings%2Fbilling%3Fplan%3Dbusiness">Choose Business ↗</a>
+      </article>
+    </div>
+    <p class="pricing-note reveal">Review the total and any applicable taxes in Razorpay before confirming payment.</p>
+  </div>
+</section>
+      <footer class="container footer-bottom">
+        <a href="#top" class="footer-brand"
+          ><svg class="varta-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <use href="/landing/varta.svg#mark" />
+          </svg>
+          Varta ↑</a
+        ><a href="#features">Features</a><a href="#how-it-works">How it works</a
+        ><a href="#demo">Orchestration</a><a href="/login">Sign in</a
+        ><a href="#pricing">Plans</a>
+        <a class="footer-wordmark" href="#top" aria-label="Varta, back to top">
+          <svg class="footer-crest" viewBox="0 0 192 70" aria-hidden="true">
+            <use href="/landing/varta.svg#crest" width="192" height="70" />
+          </svg>
+          <span>Varta.</span>
+        </a>
+      </footer>
+    </main>
+    <button class="help-trigger ui-btn" id="helpOpen" type="button" aria-haspopup="dialog" aria-controls="commandOverlay" aria-expanded="false">Find your way <span aria-hidden="true">↗</span></button>
+    <div
+      class="command-overlay"
+      id="commandOverlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Varta command navigation"
+    >
+      <div class="command-panel">
+        <div class="menu-title">
+          <strong>Explore Varta</strong
+          ><button class="ui-btn ghost" id="cmdClose" aria-label="Close menu">
+            Close ×
+          </button>
+        </div>
+        <input
+          id="commandInput"
+          placeholder="Find a section…"
+          aria-label="Search sections"
+        />
+        <div class="account-menu">
+          <a href="/login">Sign in</a> · <a href="/signup">Start free ↗</a>
+        </div>
+        <nav
+          class="command-results"
+          id="commandResults"
+          aria-label="All sections"
+        >
+          <div class="menu-group">
+            <h3>Explore the product</h3>
+            <a href="#top">Overview<span aria-hidden="true">↗</span></a
+            ><a href="#features">Why Varta<span aria-hidden="true">↗</span></a
+            ><a href="#how-it-works"
+              >How it works<span aria-hidden="true">↗</span></a
+            ><a href="#rulebook"
+              >Message routing<span aria-hidden="true">↗</span></a
+            ><a href="#durability"
+              >Delivery retries<span aria-hidden="true">↗</span></a
+            >
+          </div>
+          <div class="menu-group">
+            <h3>Explore the interactions</h3>
+            <a href="#channels"
+              >Channel previews<span aria-hidden="true">↗</span></a
+            ><a href="#demo">Orchestration map<span aria-hidden="true">↗</span></a
+            ><a href="#composer"
+              >Write a message<span aria-hidden="true">↗</span></a
+            ><a href="#integration"
+              >API quickstart<span aria-hidden="true">↗</span></a
+            >
+          </div>
+          <div class="menu-group">
+            <h3>Manage deliveries</h3>
+            <a href="#analytics"
+              >Delivery reports<span aria-hidden="true">↗</span></a
+            ><a href="#interlude"
+              >Customer support<span aria-hidden="true">↗</span></a
+            ><a href="#traces"
+              >Delivery history<span aria-hidden="true">↗</span></a
+            ><a href="#reliability"
+              >Reliability<span aria-hidden="true">↗</span></a
+            ><a href="#pricing"
+              >Plans and pricing<span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </nav>
+        <p id="emptyMenu" hidden>
+          No matching sections. Try “message” or “delivery”.
+        </p>
+      </div>
+    </div>
+
+    <script type="module" src="/landing/experience.js"></script>
+  </body>
+</html>

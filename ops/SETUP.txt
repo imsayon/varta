@@ -30,3 +30,14 @@ Showcase: after creating an owner account, run server/scripts/seed-showcase.ts
 with SHOWCASE_OWNER_EMAIL and the intended database environment using tsx.
 This creates labelled sample configuration, never a public password or sends.
 Use Studio to generate real activity; sample configuration is not delivery proof.
+
+Razorpay release
+
+Checkout defaults to disabled. The Render API service environment supplies the mode, provider keys, plan IDs and webhook secret. The web service receives the public checkout key from the authenticated API. Keep the provider secrets in Render.
+
+1. Verify a complete Test Mode subscription using the merchant’s test keys and test plan IDs in an isolated environment. Confirm the browser return, signed webhook, plan access, cancellation and replay handling. CI uses provider fixtures and does not prove the merchant account can accept payments.
+2. In the Razorpay merchant dashboard, confirm Live Mode is enabled for subscriptions. Verify the Plus and Business plans are monthly in INR and match the published base prices of ₹699 and ₹4,499. Review the total and applicable taxes in Checkout.
+3. Register the signed webhook at the API service’s public HTTPS origin plus /api/v1/webhooks/razorpay. Subscribe to the supported activation, charge, pending, pause, halt, resume, cancellation and completion events. Review the Razorpay delivery status for this URL.
+4. In the Render API service environment, save the live RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, RAZORPAY_PLUS_PLAN_ID_INR, RAZORPAY_BUSINESS_PLAN_ID_INR and RAZORPAY_MODE=live without deploying. Keep any previous webhook secret only during an intentional rotation.
+5. Record the active API and client deploy IDs, then use Render release control with the full main SHA that passed CI. Check both deploy revisions, API and worker readiness, public landing and workspace access, and the owner’s billing state. Leave purchases to customers.
+6. If the release acceptance checks fail, follow the workflow’s rollback operation with the retained deploy IDs. If checkout needs to be suspended, set RAZORPAY_MODE=disabled and redeploy the API. Keep existing subscriptions and payment history intact and reconcile them with Razorpay.

@@ -1,6 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Modal } from '@/components/ui/Modal/Modal';
+import styles from './NotificationLog.module.css';
 import { Button } from '@/components/ui/Button/Button';
 import { useAuth } from '@/shared/auth/auth-context';
 import { apiClient } from '@/shared/api/api';
@@ -15,23 +18,30 @@ const statuses: Array<{ label: string; value: '' | NotificationStatus }> = [
   { label: 'Failed', value: 'FAILED' },
 ];
 
-export function NotificationLog() {
+export function NotificationLog({ initialStatus }: { initialStatus?: string }) {
+  const { workspace } = useAuth();
+  return <WorkspaceNotificationLog key={workspace?.id} initialStatus={initialStatus} />;
+}
+
+function WorkspaceNotificationLog({ initialStatus }: { initialStatus?: string }) {
   const { workspace } = useAuth();
   const [items, setItems] = useState<INotification[]>([]);
   const [selected, setSelected] = useState<INotification | null>(null);
-  const [status, setStatus] = useState<'' | NotificationStatus>('');
+  const [status, setStatus] = useState<'' | NotificationStatus>(() => statuses.find(({ value }) => value === initialStatus)?.value ?? '');
   const [search, setSearch] = useState('');
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async (append = false, nextCursor?: string | null) => {
+  const load = useCallback(async (append = false, nextCursor?: string | null, signal?: AbortSignal) => {
     if (!workspace) return;
     setLoading(true);
     setError(null);
     const res = await apiClient.get<INotification[]>(`/api/v1/workspaces/${workspace.id}/notifications`, {
       params: { limit: 25, status: status || undefined, search: search || undefined, cursor: nextCursor || undefined },
+      signal,
     });
+    if (signal?.aborted) return;
     if (res.success) {
       setItems((current) => append ? [...current, ...res.data.filter((item) => !current.some((existing) => existing.id === item.id))] : res.data);
       setCursor(typeof res.meta.cursor === 'string' ? res.meta.cursor : null);
@@ -43,8 +53,12 @@ export function NotificationLog() {
   }, [workspace, status, search]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => void load(false, null, controller.signal), 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [load]);
 
   const openDetail = async (id: string) => {
@@ -64,7 +78,7 @@ export function NotificationLog() {
   return (
     <div className="dashboard-page">
       <div className="dashboard-header">
-        <div><h1 className="dashboard-title">Notifications</h1><p className="dashboard-subtitle">Durably accepted notifications and their delivery outcomes. Resend creates a new notification and consumes quota.</p></div>
+        <div><h1 className="dashboard-title">Notifications</h1><p className="dashboard-subtitle">Find a notification, check which channels succeeded, and see why an attempt failed.</p></div>
       </div>
       <div className="dashboard-toolbar">
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -73,28 +87,59 @@ export function NotificationLog() {
         <label><span className="sr-only">Search notifications</span><input className="dashboard-input" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Template, subscriber, or idempotency key" /></label>
       </div>
       {error && <div role="alert" className="dashboard-error">{error}</div>}
-      {loading && items.length === 0 ? <p>Loading notifications…</p> : items.length === 0 ? <p>No notifications match this view.</p> : (
+      {loading && items.length === 0 ? <p>Loading notifications…</p> : items.length === 0 ? (
+        !error && (search || status ? <p>No notifications match these filters.</p> : <p>No notifications yet. <Link href="/studio">Send a notification from Studio.</Link></p>)
+      ) : (
         <div className="dashboard-table-card">
           <table className="dashboard-table">
             <thead><tr><th>Template</th><th>Subscriber</th><th>Channels</th><th>Status</th><th>Accepted</th><th>Action</th></tr></thead>
             <tbody>{items.map((item) => <tr key={item.id}>
-              <td>{item.template?.name || item.templateId}</td><td>{item.subscriber?.externalId || item.subscriberId}</td><td>{item.channels.join(', ')}</td><td>{item.status}</td><td>{new Date(item.createdAt).toLocaleString()}</td>
-              <td><Button size="sm" variant="secondary" onClick={() => void openDetail(item.id)}>Details</Button>{item.status === 'FAILED' && <Button size="sm" onClick={() => void resend(item)}>Resend</Button>}</td>
+              <td>{item.template?.name || item.templateId}</td><td>{item.subscriber?.externalId || item.subscriberId}</td><td>{item.channels.join(', ')}</td><td>{statuses.find(({ value }) => value === item.status)?.label ?? item.status}</td><td>{new Date(item.createdAt).toLocaleString()}</td>
+              <td><Button size="sm" variant="secondary" onClick={() => void openDetail(item.id)}>View attempts</Button>{item.status === 'FAILED' && <Button size="sm" onClick={() => void resend(item)}>Resend</Button>}</td>
             </tr>)}</tbody>
           </table>
           {cursor && <div style={{ padding: 16 }}><Button variant="secondary" loading={loading} onClick={() => void load(true, cursor)}>Load more</Button></div>}
         </div>
       )}
-      {selected && <section aria-labelledby="notification-detail" className="dashboard-table-card" style={{ marginTop: 20, padding: 20 }}>
-        <h2 id="notification-detail">Notification detail</h2>
-        <p className="dashboard-mono">{selected.id}</p>
-        <p>Status: {selected.status}; read: {selected.readAt ? new Date(selected.readAt).toLocaleString() : 'not marked read'}</p>
-        <h3>Deliveries</h3>
-        {(selected.deliveries || []).map((delivery) => <div key={delivery.id}><strong>{delivery.channel}</strong>: {delivery.status}{delivery.provider ? ` via ${delivery.provider}` : ''}{delivery.lastError ? ` — ${delivery.lastError}` : ''}</div>)}
-        <h3>Attempts</h3>
-        {(selected.deliveryAttempts || []).map((attempt) => <div key={attempt.id}>#{attempt.attemptNumber} {attempt.channel}: {attempt.status}{attempt.errorMessage ? ` — ${attempt.errorMessage}` : ''}</div>)}
-        <Button variant="secondary" onClick={() => setSelected(null)}>Close detail</Button>
-      </section>}
+      {selected && selected.workspaceId === workspace?.id && <Modal
+        isOpen
+        title="Notification detail"
+        onClose={() => setSelected(null)}
+        maxWidth="860px"
+      >
+        <div className={styles.detail}>
+          <div className={styles.summary}>
+            <strong>{selected.template?.name || selected.templateId}</strong>
+            <span>{selected.subscriber?.name || selected.subscriber?.externalId || selected.subscriberId}</span>
+            <span>Accepted {new Date(selected.createdAt).toLocaleString()}</span>
+            <code>{selected.id}</code>
+          </div>
+          <div className={styles.channels}>
+            <h3>Channel outcomes</h3>
+            {selected.deliveries?.length ? selected.deliveries.map((delivery) => (
+              <div key={delivery.id}>
+                <strong>{delivery.channel}</strong>
+                <span>{delivery.status}{delivery.provider ? ` via ${delivery.provider}` : ''}</span>
+                {delivery.lastError && <p>{delivery.lastError}</p>}
+              </div>
+            )) : <p>No channel outcomes have been recorded.</p>}
+          </div>
+          <div className={styles.attempts}>
+            <h3>Delivery attempts</h3>
+            {selected.deliveryAttempts?.length ? <ol>
+              {selected.deliveryAttempts.map((attempt) => (
+                <li key={attempt.id}>
+                  <strong>Attempt {attempt.attemptNumber} · {attempt.channel}</strong>
+                  <span>{attempt.status}{attempt.durationMs == null ? '' : ` · ${attempt.durationMs} ms`}</span>
+                  {attempt.finishedAt && <time dateTime={attempt.finishedAt}>{new Date(attempt.finishedAt).toLocaleString()}</time>}
+                  {attempt.errorMessage && <p>{attempt.errorMessage}</p>}
+                </li>
+              ))}
+            </ol> : <p>No attempts have been recorded.</p>}
+            <p>{selected.readAt ? `Marked read ${new Date(selected.readAt).toLocaleString()}` : 'No read event recorded.'}</p>
+          </div>
+        </div>
+      </Modal>}
     </div>
   );
 }

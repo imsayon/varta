@@ -20,7 +20,8 @@ function AuthCallbackContent() {
 
     if (error) {
       toast.error(oauthErrorMessages[error] ?? 'We could not complete sign-in. Please try again.');
-      router.replace('/login');
+      const returnTo = validateRedirectUrl(searchParams.get('returnTo'));
+      router.replace(`/login?from=${encodeURIComponent(returnTo)}`);
       return;
     }
 
@@ -31,10 +32,10 @@ function AuthCallbackContent() {
   return (
     <Card padding="lg">
       <div style={{ textAlign: 'center', padding: '2rem 0' }}>
-        <h2 style={{ fontSize: '1.25rem', color: '#f8fafc', marginBottom: '0.5rem' }}>
+          <h2 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
           Completing sign in...
         </h2>
-        <p style={{ color: '#94a3b8' }}>Please wait while we redirect you to your dashboard.</p>
+        <p style={{ color: 'var(--text-secondary)' }}>Please wait while we return you to Varta.</p>
       </div>
     </Card>
   );
