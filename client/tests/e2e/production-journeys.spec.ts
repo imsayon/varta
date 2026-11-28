@@ -134,7 +134,7 @@ test('studio reports durable acceptance and notification detail shows persisted 
 });
 
 test('guide is navigable and manual rules work while AI is disabled', async ({ page }) => {
-  await page.getByText('Start here: send your first notification').click();
+  await page.locator('summary').filter({ hasText: /^Send your first notification$/ }).click();
   await expect(page.getByRole('link', { name: 'Add a subscriber', exact: true })).toBeVisible();
   await navigateInApp(page, '/rules');
   await expect(page.getByText(/AI rule authoring is disabled/)).toBeVisible();
