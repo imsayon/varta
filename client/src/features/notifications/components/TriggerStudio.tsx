@@ -216,7 +216,7 @@ function StudioForm() {
         importedDraftRef.current = false;
         setDraftImported(false);
       }
-      addLog('success', `Pipeline accepted request; current status: ${res.data.status}`);
+      addLog('success', 'Varta accepted your notification.');
       addLog('info', `Notification ID: ${res.data.notificationId}`);
       idempotencyKeyRef.current = crypto.randomUUID();
       if (res.data.channels && res.data.channels.length > 0) {
@@ -226,8 +226,8 @@ function StudioForm() {
         addLog('warn', 'Routing result: 0 active channels. Filtered by subscriber preferences or active routing rules.');
       }
     } else {
-      toast.error(res.error.message || 'Failed to trigger notification');
-      addLog('error', `Pipeline execution failed: ${res.error.message || 'Unknown network error'}`);
+      toast.error(res.error.message || 'Could not submit the notification.');
+      addLog('error', res.error.message || 'Could not reach Varta. Check your connection and try again.');
     }
   };
 
@@ -239,15 +239,15 @@ function StudioForm() {
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Trigger Studio</h1>
-          <p className={styles.subtitle}>Send a message with a real template and subscriber from this workspace.</p>
+          <h1 className={styles.title}>Send a notification</h1>
+          <p className={styles.subtitle}>Choose a template and recipient, then review the message and send it now or schedule it.</p>
         </div>
       </div>
 
       <div className={styles.layoutGrid}>
         {/* Left Side: Payload builder */}
         <Card className={styles.studioCard}>
-          <h3 className={styles.cardTitle}>Trigger Configuration</h3>
+          <h3 className={styles.cardTitle}>Message setup</h3>
           {draftImported && (
             <p className={styles.importedDraft} role="status">
               Your landing page draft is ready. Choose a template that uses your message values, then review the rendered text.
@@ -327,7 +327,7 @@ function StudioForm() {
               className={styles.submitBtn}
             >
               <Rocket size={18} />
-              <span>Trigger Notification</span>
+              <span>{scheduledAt ? 'Schedule notification' : 'Send notification'}</span>
             </Button>
           </form>
         </Card>
@@ -337,7 +337,7 @@ function StudioForm() {
           <div className={styles.terminalHeader}>
             <div className={styles.terminalTitle}>
               <Terminal size={16} />
-              <span>Pipeline Logs</span>
+              <span>Send activity</span>
             </div>
             {logs.length > 0 && (
               <button onClick={clearLogs} className={styles.clearBtn} title="Clear terminal">
@@ -351,7 +351,7 @@ function StudioForm() {
             {logs.length === 0 ? (
               <div className={styles.emptyTerminal}>
                 <Play size={24} className={styles.playIcon} />
-                <p>Configure trigger parameters and click &quot;Trigger Notification&quot; to inspect the delivery lifecycle logs.</p>
+                <p>After you send, this panel shows whether Varta accepted the request. Check Notifications for delivery results.</p>
               </div>
             ) : (
               <div className={styles.logList}>

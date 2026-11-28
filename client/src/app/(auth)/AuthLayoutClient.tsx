@@ -48,15 +48,13 @@ export default function AuthLayoutClient({
           </h1>
         </Link>
         <div className={styles.storyCopy}>
-          <p className={styles.eyebrow}>One update, clearly delivered</p>
           <h2 id="auth-story-title" className={styles.headline}>
-            Every message<br /><em>finds its way.</em>
+            Your product<br /><em>notifications.</em>
           </h2>
           <p className={styles.intro}>
-            Keep your customers in the loop with email, in-app updates and webhooks from one workspace.
+            Send email, in-app messages, and webhooks. Manage templates and check delivery from the same workspace.
           </p>
         </div>
-        <p className={styles.storyNote}><span className={styles.signalDot} /> Your delivery history stays together in Varta.</p>
       </section>
       <main className={styles.formPanel}>
         <div className={styles.formCard}>{children}</div>

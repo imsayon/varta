@@ -15,7 +15,7 @@ async function login(page: import('@playwright/test').Page, email: string) {
   ]);
   expect(new URL(loginRequest.url()).origin).toBe(new URL(page.url()).origin);
   await expect(page).toHaveURL(/\/analytics/);
-  await expect(page.getByRole('heading', { name: 'Analytics Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Delivery overview' })).toBeVisible();
 }
 
 test.beforeEach(async ({ page }, testInfo) => {
@@ -25,9 +25,9 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 test('all supported dashboard journeys are navigable without mock or unavailable screens', async ({ page }) => {
   const journeys = [
-    ['/analytics', 'Analytics Overview'],
+    ['/analytics', 'Delivery overview'],
     ['/notifications', 'Notifications'],
-    ['/studio', 'Trigger Studio'],
+    ['/studio', 'Send a notification'],
     ['/subscribers', 'Subscribers'],
     ['/templates', 'Templates'],
     ['/rules', 'Routing Rules'],
@@ -122,11 +122,11 @@ test('studio reports durable acceptance and notification detail shows persisted 
   await navigateInApp(page, '/studio');
   await expect(page.getByLabel('Select Template')).toHaveValue(/.+/);
   await expect(page.getByLabel('Recipient Subscriber')).toHaveValue(/.+/);
-  await page.getByRole('button', { name: /trigger notification/i }).click();
-  await expect(page.getByText(/Pipeline accepted request/)).toBeVisible();
+  await page.getByRole('button', { name: 'Send notification' }).click();
+  await expect(page.getByText('Varta accepted your notification.')).toBeVisible();
   await navigateInApp(page, '/notifications');
   await expect(page.getByRole('cell', { name: 'E2E Template' }).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Details' }).first().click();
+  await page.getByRole('button', { name: 'View attempts' }).first().click();
   await expect(page.getByRole('dialog', { name: 'Notification detail' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Delivery attempts' })).toBeVisible();
   await page.keyboard.press('Escape');

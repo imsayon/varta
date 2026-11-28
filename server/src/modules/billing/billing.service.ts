@@ -649,19 +649,20 @@ export const billingService = {
 	},
 
 	async verifyCheckoutReturn(workspaceId: string, paymentId: string, subscriptionId: string, signature: string) {
-		if (!razorpayClient.verifyCheckoutSignature(paymentId, subscriptionId, signature)) {
-			throw new BadRequestError("Invalid Razorpay checkout signature")
-		}
 		const subscription = await prisma.subscription.findFirst({
 			where: { razorpaySubscriptionId: subscriptionId, billingAccount: { workspaces: { some: { workspaceId } } } },
+			select: { razorpaySubscriptionId: true, billingAccountId: true },
 		})
-		if (!subscription) throw new NotFoundError("Subscription not found")
+		if (!subscription?.razorpaySubscriptionId) throw new NotFoundError("Subscription not found")
+		if (!razorpayClient.verifyCheckoutSignature(paymentId, subscription.razorpaySubscriptionId, signature)) {
+			throw new BadRequestError("Invalid Razorpay checkout signature")
+		}
 		await prisma.billingAuditEvent.create({
 			data: {
 				billingAccountId: subscription.billingAccountId,
 				action: "checkout.signature_verified",
 				actorType: "browser_return",
-				details: { subscriptionId, paymentReferenceHash: sha256(paymentId) },
+				details: { subscriptionId: subscription.razorpaySubscriptionId, paymentReferenceHash: sha256(paymentId) },
 			},
 		})
 		return { verified: true, entitlementPending: true }

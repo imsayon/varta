@@ -6,8 +6,8 @@ import '@/styles/variables.css';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'Varta — Customer notifications',
-  description: 'Send customer updates by email, in your app, and through webhooks. See what happened in one workspace.',
+  title: 'Varta — Product notifications from one API',
+  description: 'Send email, in-app notifications, and webhooks from one API. Set up delivery rules and see what happened on each channel.',
   icons: { icon: '/landing/varta.svg' },
 };
 

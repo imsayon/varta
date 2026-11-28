@@ -6,6 +6,7 @@ import { billingService } from "./billing.service.ts"
 import { BILLING_CATALOG } from "./billing.constants.ts"
 import { deriveEntitlements, canTransitionSubscription } from "./billing-state.ts"
 import { prisma, disconnectDatabase } from "@/infra/database/prisma.ts"
+import { env } from "@/common/config/env.ts"
 import { createOwnedTestWorkspace } from "@/testing/billing-test-fixture.ts"
 import { encrypt } from "@/common/utils/crypto.util.ts"
 import { workspaceRepository } from "@/modules/workspaces/workspace.repository.ts"
@@ -70,6 +71,20 @@ test("Checkout resumes one pending provider subscription and protects active sub
 		assert.equal(first.subscriptionId, providerId)
 		assert.equal(second.subscriptionId, providerId)
 		assert.equal(create.mock.callCount(), 1)
+		const paymentId = "pay_checkout_fixture"
+		const signature = crypto.createHmac("sha256", env.RAZORPAY_KEY_SECRET).update(`${paymentId}|${providerId}`).digest("hex")
+		await assert.rejects(
+			() => billingService.verifyCheckoutReturn(crypto.randomUUID(), paymentId, providerId, signature),
+			/Subscription not found/,
+		)
+		await assert.rejects(
+			() => billingService.verifyCheckoutReturn(fixture.workspace.id, "pay_mismatched", providerId, signature),
+			/Invalid Razorpay checkout signature/,
+		)
+		assert.deepEqual(await billingService.verifyCheckoutReturn(fixture.workspace.id, paymentId, providerId, signature), {
+			verified: true,
+			entitlementPending: true,
+		})
 		assert.equal((await billingService.getWorkspaceEntitlements(fixture.workspace.id)).planId, "free")
 		await assert.rejects(() => checkout("business"), /Resolve the current subscription/)
 		assert.equal((await billingService.requestCancellation(fixture.workspace.id, fixture.user.id, true)).atPeriodEnd, false)

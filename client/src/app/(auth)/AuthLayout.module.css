@@ -83,12 +83,9 @@
 .logoText span { color: var(--color-primary-500); }
 
 .storyCopy { max-width: 650px; margin: auto 0; padding: 72px 0; }
-.eyebrow { margin-bottom: 26px; color: var(--color-primary-500); font: 600 11px/1.4 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; }
-.headline { max-width: 620px; margin: 0; color: var(--text-primary); font-size: clamp(54px, 6.3vw, 96px); font-weight: 560; letter-spacing: -.036em; line-height: .99; }
-.headline em { color: var(--color-primary-500); font-family: "Newsreader", Georgia, serif; font-weight: 430; letter-spacing: -.045em; }
+.headline { max-width: 620px; margin: 0; color: var(--text-primary); font-size: clamp(54px, 6.3vw, 96px); font-weight: 550; letter-spacing: -.025em; line-height: 1.03; }
+.headline em { color: var(--color-primary-500); font-family: "Newsreader", Georgia, serif; font-weight: 400; letter-spacing: -.025em; }
 .intro { max-width: 460px; margin: 26px 0 0; color: var(--text-secondary); font-size: clamp(17px, 1.35vw, 21px); line-height: 1.55; }
-.storyNote { display: flex; align-items: center; gap: 12px; color: var(--text-muted); font-size: 13px; }
-.signalDot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-green); box-shadow: 0 0 0 5px rgba(71, 116, 99, .12); }
 .formPanel { position: relative; display: grid; align-items: center; }
 .formCard { width: 100%; max-width: 510px; justify-self: center; padding: clamp(26px, 3.6vw, 48px); border: 1px solid var(--border-subtle); border-radius: 25px; background: rgba(253, 249, 243, .9); box-shadow: 0 24px 72px rgba(47, 39, 34, .09); backdrop-filter: blur(20px); }
 .formCard > div { border: 0; background: transparent; box-shadow: none; padding: 0; }
@@ -99,7 +96,6 @@
   .storyCopy { padding: 44px 0 22px; }
   .headline { max-width: 540px; font-size: clamp(48px, 10vw, 74px); }
   .intro { margin-top: 16px; font-size: 16px; }
-  .storyNote { display: none; }
   .formPanel { align-items: start; }
   .formCard { max-width: 560px; }
 }

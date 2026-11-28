@@ -538,16 +538,18 @@
     link.addEventListener("pointerleave", clear);
     link.addEventListener("blur", clear);
   });
-  const theme = getComputedStyle(body);
-  const canvasStates = $$("#heroCanvas, #footerCanvas").map((element) => ({
-    element,
-    context: element.getContext("2d"),
-    hero: element.id === "heroCanvas",
-    colors: ["oxide", "wheat", "blue"].map((color) => theme.getPropertyValue("--strand-" + color).trim()),
-    width: 0,
-    height: 0,
-    visible: true,
-  }));
+  const canvasStates = $$("#heroCanvas, #footerCanvas").map((element) => {
+    const theme = getComputedStyle(element);
+    return {
+      element,
+      context: element.getContext("2d"),
+      hero: element.id === "heroCanvas",
+      colors: ["oxide", "wheat", "blue"].map((color) => theme.getPropertyValue("--strand-" + color).trim()),
+      width: 0,
+      height: 0,
+      visible: true,
+    };
+  });
 
   function paintCanvas({ context: ctx, width: w, height: h, hero, colors }, time) {
     if (!ctx || !w || !h) return;

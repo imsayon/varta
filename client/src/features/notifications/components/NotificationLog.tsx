@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Modal } from '@/components/ui/Modal/Modal';
 import styles from './NotificationLog.module.css';
 import { Button } from '@/components/ui/Button/Button';
@@ -77,7 +78,7 @@ function WorkspaceNotificationLog({ initialStatus }: { initialStatus?: string })
   return (
     <div className="dashboard-page">
       <div className="dashboard-header">
-        <div><h1 className="dashboard-title">Notifications</h1><p className="dashboard-subtitle">Find an update by template or recipient and see what happened on each channel.</p></div>
+        <div><h1 className="dashboard-title">Notifications</h1><p className="dashboard-subtitle">Find a notification, check which channels succeeded, and see why an attempt failed.</p></div>
       </div>
       <div className="dashboard-toolbar">
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -86,13 +87,15 @@ function WorkspaceNotificationLog({ initialStatus }: { initialStatus?: string })
         <label><span className="sr-only">Search notifications</span><input className="dashboard-input" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Template, subscriber, or idempotency key" /></label>
       </div>
       {error && <div role="alert" className="dashboard-error">{error}</div>}
-      {loading && items.length === 0 ? <p>Loading notifications…</p> : items.length === 0 ? <p>No notifications match this view.</p> : (
+      {loading && items.length === 0 ? <p>Loading notifications…</p> : items.length === 0 ? (
+        !error && (search || status ? <p>No notifications match these filters.</p> : <p>No notifications yet. <Link href="/studio">Send a notification from Studio.</Link></p>)
+      ) : (
         <div className="dashboard-table-card">
           <table className="dashboard-table">
             <thead><tr><th>Template</th><th>Subscriber</th><th>Channels</th><th>Status</th><th>Accepted</th><th>Action</th></tr></thead>
             <tbody>{items.map((item) => <tr key={item.id}>
-              <td>{item.template?.name || item.templateId}</td><td>{item.subscriber?.externalId || item.subscriberId}</td><td>{item.channels.join(', ')}</td><td>{item.status}</td><td>{new Date(item.createdAt).toLocaleString()}</td>
-              <td><Button size="sm" variant="secondary" onClick={() => void openDetail(item.id)}>Details</Button>{item.status === 'FAILED' && <Button size="sm" onClick={() => void resend(item)}>Resend</Button>}</td>
+              <td>{item.template?.name || item.templateId}</td><td>{item.subscriber?.externalId || item.subscriberId}</td><td>{item.channels.join(', ')}</td><td>{statuses.find(({ value }) => value === item.status)?.label ?? item.status}</td><td>{new Date(item.createdAt).toLocaleString()}</td>
+              <td><Button size="sm" variant="secondary" onClick={() => void openDetail(item.id)}>View attempts</Button>{item.status === 'FAILED' && <Button size="sm" onClick={() => void resend(item)}>Resend</Button>}</td>
             </tr>)}</tbody>
           </table>
           {cursor && <div style={{ padding: 16 }}><Button variant="secondary" loading={loading} onClick={() => void load(true, cursor)}>Load more</Button></div>}

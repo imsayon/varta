@@ -161,7 +161,7 @@ a {
   z-index: 100;
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: clamp(10px, 1.6vw, 24px);
   padding: 0 16px 0 24px;
   box-shadow: 0 16px 60px rgba(0, 0, 0, 0.035);
   transition:
@@ -182,6 +182,9 @@ a {
   border-left: 1px solid var(--edge);
 }
 .header-chapter {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font: 11px var(--mono);
   color: var(--muted);
   white-space: nowrap;
@@ -195,6 +198,7 @@ a {
 .header-links a {
   font-size: 12px;
   color: var(--sub);
+  white-space: nowrap;
   transition: color 0.2s;
 }
 .header-links a:hover {
@@ -202,9 +206,11 @@ a {
 }
 .header-tools {
   display: flex;
+  flex-shrink: 0;
   gap: 7px;
   align-items: center;
   margin-left: 10px;
+  white-space: nowrap;
 }
 .ui-btn {
   border: 1px solid var(--edge);
@@ -4299,7 +4305,7 @@ body.grand-motion-off .interlude-sticky {
   align-items: end;
 }
 .hero h1 {
-  font-size: clamp(60px, 7.45vw, 128px);
+  font-size: clamp(54px, 6.3vw, 112px);
   line-height: 0.88;
   margin: 1.2rem 0 0;
 }
@@ -4317,17 +4323,23 @@ body.grand-motion-off .interlude-sticky {
   margin-top: 1.45rem;
 }
 .signal-field {
+  --signal-surface: #2b1c17;
+  --strand-oxide: #ed9a75;
+  --strand-wheat: #efd18c;
+  --strand-blue: #b0cbdc;
   position: relative;
   isolation: isolate;
   margin: clamp(28px, 4vw, 60px) 0 0;
   height: clamp(280px, 38svh, 460px);
   overflow: hidden;
-  color: var(--ink);
-  background-color: var(--surface-wash);
+  color: #fff4e8;
+  background-color: var(--signal-surface);
   background-image:
-    linear-gradient(90deg, transparent 99%, #6f8b9919 99%),
-    radial-gradient(#6f8b9930 0.7px, transparent 0.85px);
+    radial-gradient(ellipse at 48% 64%, #583324 0%, transparent 69%),
+    linear-gradient(90deg, transparent 99%, #f6d7b81a 99%),
+    radial-gradient(#f6d7b826 0.7px, transparent 0.85px);
   background-size:
+    100% 100%,
     8.333% 100%,
     16px 16px;
 }
@@ -4340,7 +4352,7 @@ body.grand-motion-off .interlude-sticky {
 .signal-field figcaption small {
   display: block;
   margin-top: 6px;
-  color: var(--sub);
+  color: #e2cdbd;
   font: 12px var(--sans);
 }
 .signal-ends {
@@ -4369,6 +4381,10 @@ body.grand-motion-off .interlude-sticky {
   display: flex;
   align-items: center;
   gap: 0.45em;
+}
+.signal-ends a:is(:hover, :focus-visible) {
+  color: var(--strand-wheat);
+  outline-color: var(--strand-wheat);
 }
 .signal-ends a:before {
   content: "";
@@ -4569,7 +4585,7 @@ body.grand-motion-off .interlude-sticky {
     display: block;
   }
   .hero h1 {
-    font-size: clamp(35px, 11vw, 67px);
+    font-size: clamp(31px, 9vw, 62px);
   }
   .hero-summary {
     margin-top: 1.5rem;
@@ -5025,7 +5041,7 @@ body:has(.command-overlay.open) {
 .signal-field figcaption {
   z-index: 1;
   padding: 0.45em 0.65em;
-  background: color-mix(in srgb, var(--panel) 84%, transparent);
+  background: color-mix(in srgb, var(--signal-surface) 92%, transparent);
   border-radius: 3px;
 }
 .occasion-answer .friction-motto {
@@ -5075,7 +5091,7 @@ body:has(.command-overlay.open) .help-trigger { visibility: hidden; }
   gap: 14px;
   padding: 18px clamp(18px, 3vw, 36px);
 }
-.report-board-head, .report-index, .plan-kicker { font: 11px var(--mono); color: var(--sub); }
+.report-board-head, .report-index { font: 11px var(--mono); color: var(--sub); }
 .report-board-head { border-bottom: 1px solid var(--edge); }
 .report-board-foot { border-top: 1px solid var(--edge); color: var(--sub); }
 .report-grid, .pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -5135,7 +5151,7 @@ body:has(.command-overlay.open) .help-trigger { visibility: hidden; }
 .pricing-card:nth-child(3) { background: var(--surface-wash); }
 .pricing-card-featured { border-color: var(--copper); background: #f3e8d3; }
 .pricing-card p { margin: 0 0 22px; font-size: 15px; }
-.pricing-price { font: 620 clamp(38px, 4vw, 68px)/1 var(--sans); letter-spacing: -.04em; }
+.pricing-price { font: 620 clamp(38px, 4vw, 68px)/1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
 .pricing-price span { font: 14px var(--sans); color: var(--sub); letter-spacing: 0; }
 .pricing-card ul { list-style: none; padding: 16px 0; border-top: 1px solid var(--edge); margin: 20px 0 14px; }
 .pricing-card li { margin-bottom: 8px; font-size: 14px; }

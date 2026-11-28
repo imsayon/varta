@@ -4,6 +4,12 @@ test("landing keeps its full product journey and interactive explanations", asyn
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
 
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Send notifications from one API.");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+  await expect(page.locator("#heroScene")).toHaveCSS("background-color", "rgb(43, 28, 23)");
+  await expect(page.locator("#heroCanvas")).toHaveCSS("--strand-blue", "#b0cbdc");
+  await expect(page.locator("#footerCanvas")).toHaveCSS("--strand-blue", "#557b93");
+  await expect(page.getByRole("link", { name: /Try the terminal/ })).toHaveAttribute("href", "#integration");
   await expect(page.locator("main [data-chapter]")).toHaveCount(14);
   await expect(page.locator(".header-links a")).toHaveCount(6);
   await expect(page.locator(".pricing-grid")).toHaveCSS("display", "grid");
@@ -70,26 +76,26 @@ test("a landing draft waits for a recipient, then renders and sends from Studio"
   await expect(page.getByLabel("Channel override (optional)")).toHaveValue("IN_APP");
   await expect(page.getByLabel("Select Template")).toHaveValue("");
   await expect(page.getByLabel("Recipient Subscriber")).toHaveValue("");
-  await expect(page.getByRole("button", { name: /trigger notification/i })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Send notification" })).toBeDisabled();
   expect(triggerRequests).toEqual([]);
 
   await expect(page.locator("#studio-template option:not([value=''])").first()).toBeAttached();
   await page.locator("#studio-template").selectOption({ index: 1 });
   await expect(page.locator("#studio-subscriber option:not([value=''])").first()).toBeAttached();
   await page.locator("#studio-subscriber").selectOption({ index: 1 });
-  await expect(page.getByRole("button", { name: /trigger notification/i })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Send notification" })).toBeEnabled();
   await page.getByRole("button", { name: "Review message" }).click();
   await expect(page.getByRole("dialog", { name: "Review message" })).toContainText("For Sam, update 310.");
   await page.keyboard.press("Escape");
   expect(triggerRequests).toEqual([]);
 
-  await page.getByRole("button", { name: /trigger notification/i }).click();
-  await expect(page.getByText(/Pipeline accepted request/)).toBeVisible();
+  await page.getByRole("button", { name: "Send notification" }).click();
+  await expect(page.getByText("Varta accepted your notification.")).toBeVisible();
   expect(triggerRequests).toEqual(["POST"]);
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem("varta-studio-draft"))).toBe(null);
 
   await page.goto("/notifications");
   await expect(page.getByRole("cell", { name: "E2E Template" })).toBeVisible();
-  await page.getByRole("button", { name: "Details" }).click();
+  await page.getByRole("button", { name: "View attempts" }).click();
   await expect(page.getByRole("dialog", { name: "Notification detail" })).toContainText("IN_APP");
 });

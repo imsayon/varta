@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#f5efe6" />
     <meta name="varta-api-origin" content="" />
-    <title>Varta — Customer notifications</title>
+    <title>Varta — Product notifications from one API</title>
     <meta
       name="description"
-      content="Send customer updates through email, in-app notifications and webhooks. Write an update, preview it, then finish it in Studio."
+      content="Send email, in-app notifications, and webhooks from one API. Set up your delivery rules and see what happened on each channel."
     />
     <link
       rel="preload"
@@ -66,9 +66,9 @@
       <div class="header-divider"></div>
       <span class="header-chapter" id="chapterIndicator">00 / Overview</span>
       <nav class="header-links" aria-label="Sections">
-        <a href="#features">Why Varta</a><a href="#how-it-works">System</a
-        ><a href="#analytics">Intelligence</a><a href="#durability">Orchestrate</a
-        ><a href="#integration">Studio</a><a href="#traces">Trace</a>
+        <a href="#features">Use cases</a><a href="#how-it-works">How it works</a
+        ><a href="#analytics">Reports</a><a href="#durability">Retries</a
+        ><a href="#integration">Terminal</a><a href="#traces">Delivery history</a>
       </nav>
       <div class="header-tools">
         <button
@@ -95,20 +95,19 @@
       <section class="hero" id="top" data-chapter="00 / Overview">
         <div class="container hero-layout">
           <div class="hero-copy">
-            <div class="eyebrow">Customer notifications</div>
             <h1>
-              Keep customers<br /><span class="serif accent">in the loop.</span>
+              Send notifications<br />
+              <span class="serif accent">from one API.</span>
             </h1>
           </div>
           <div class="hero-summary">
             <p class="hero-intro">
-              Send customer updates by email, in your app, or through a webhook.
-              Write once, choose where it goes, and find the delivery history in
-              the same workspace.
+              Send email, in-app messages, and webhooks when something happens in your product.
+              Choose the right channel and see what happened to each delivery.
             </p>
             <div class="hero-actions">
               <a href="/signup" class="ui-btn primary">Start free ↗</a
-              ><a href="#demo" class="ui-btn ghost">Explore the delivery flow ↓</a>
+              ><a href="#integration" class="ui-btn ghost">Try the terminal ↓</a>
             </div>
           </div>
         </div>
@@ -156,9 +155,7 @@
             <div>
               <span class="giant-index">01.</span>
               <h2 class="section-title">
-                Your customer asks.<br /><span class="serif accent"
-                  >You have an answer.</span
-                >
+                See what happened<br /><span class="serif accent">to the update.</span>
               </h2>
             </div>
             <p class="section-sub">
@@ -383,9 +380,8 @@
         <div class="container">
           <div class="chapter-label reveal">Message routing</div>
           <div class="extended-heading reveal">
-            <div class="eyebrow">Subscriber preferences</div>
             <h2 class="section-title">
-              Who should<br /><span class="serif accent">hear about it?</span>
+              Route by subscriber preferences
             </h2>
             <p class="section-sub">
               Explore an example rule and see how subscriber preferences affect
@@ -488,7 +484,6 @@
   <div class="container">
     <div class="chapter-label reveal">Delivery reliability</div>
     <div class="extended-heading reveal">
-      <span class="eyebrow">The work continues, channel by channel</span>
       <h2 class="section-title">A slow provider<br /><span class="serif accent">doesn’t stop the rest.</span></h2>
       <p class="section-sub">Varta saves accepted work, dispatches each selected channel independently, and records the provider response for your team.</p>
     </div>
@@ -547,8 +542,8 @@
   <div class="container">
     <div class="chapter-label reveal">Delivery reports</div>
     <div class="analytic-heading">
-      <h2 class="section-title reveal">Your workspace.<br /><span class="serif accent">Your real activity.</span></h2>
-      <p class="section-sub reveal" data-delay="1">See accepted requests, channel attempts, and provider outcomes from the workspace you use every day.</p>
+      <h2 class="section-title reveal">Track delivery across channels</h2>
+      <p class="section-sub reveal" data-delay="1">Compare delivery activity over time and see which channels need attention.</p>
     </div>
     <div class="report-board reveal">
       <div class="report-board-head"><span>WORKSPACE ANALYTICS</span><span>CONNECTED ACCOUNT DATA</span></div>
@@ -723,8 +718,8 @@
   <div class="container">
     <div class="chapter-label reveal">Orchestration</div>
     <div class="workflow-intro">
-      <h2 class="section-title reveal">One request.<br /><span class="serif accent">A clear path.</span></h2>
-      <p class="section-sub reveal" data-delay="1">Explore how a real Varta notification moves through access checks, routing, channel delivery, and recorded outcomes. This product map is explanatory; it does not create an event.</p>
+      <h2 class="section-title reveal">From request to delivery</h2>
+      <p class="section-sub reveal" data-delay="1">Select a step to see how Varta accepts a request, chooses channels, and records each attempt.</p>
     </div>
     <div class="workbench reveal">
       <div class="work-toolbar">
@@ -769,12 +764,11 @@
           <div class="chapter-label reveal">Message editor</div>
           <div class="composer-title-row reveal">
             <h2 class="section-title">
-              Your words,<br /><span class="serif accent">in context.</span>
+              Preview the message before you send
             </h2>
             <p class="section-sub">
-              Shape the copy and see it in email and in-app layouts. These are
-              previews only; send a real update from Studio after selecting its
-              workspace, template, and recipient.
+              Edit the message and see it in email and in-app layouts. Continue
+              to Studio to select a template and recipient before sending.
             </p>
           </div>
           <div class="composer-app reveal" id="composerApp" data-mode="both">
@@ -946,11 +940,8 @@ Hi {{firstName}}, order {{orderId}} arrives {{deliveryDate}}.</textarea>
           <div class="chapter-label reveal">API quickstart</div>
           <div class="api-head reveal">
             <div>
-            <span class="eyebrow">Write a message</span>
               <h2 class="section-title">
-                Your message.<br /><span class="serif accent"
-                  >Ready for Studio.</span
-                >
+                Write a notification draft
               </h2>
             </div>
             <p class="section-sub">
@@ -1023,8 +1014,8 @@ Hi {{firstName}}, order {{orderId}} arrives {{deliveryDate}}.</textarea>
   <div class="container">
     <div class="chapter-label reveal">Delivery history</div>
     <div class="trace-head">
-      <h2 class="section-title reveal">Answer with<br /><span class="serif accent">the record.</span></h2>
-      <p class="section-sub reveal" data-delay="1">A real delivery record keeps the request, channel attempts, provider replies, and final state together for your workspace.</p>
+      <h2 class="section-title reveal">Find out where a delivery stopped</h2>
+      <p class="section-sub reveal" data-delay="1">Open the notification to see the channel, each attempt, and the provider’s reply.</p>
     </div>
     <div class="trace-console reveal trace-explainer">
       <section class="trace-col">
@@ -1066,9 +1057,8 @@ Hi {{firstName}}, order {{orderId}} arrives {{deliveryDate}}.</textarea>
         <div class="container">
           <div class="chapter-label reveal">Reliability</div>
           <div class="trust-head reveal">
-            <span class="eyebrow">Account and delivery safeguards</span>
             <h2 class="section-title">
-              What can you<br /><span class="serif accent">count on?</span>
+              Control access and protect deliveries
             </h2>
             <p class="section-sub">
               Control which tools can send on your behalf. Keep updates
@@ -1140,24 +1130,23 @@ Hi {{firstName}}, order {{orderId}} arrives {{deliveryDate}}.</textarea>
       <section class="finale" id="pricing" data-chapter="13 / Plans">
   <canvas id="footerCanvas" aria-hidden="true"></canvas>
   <div class="container">
-    <div class="eyebrow reveal">Simple monthly plans</div>
-    <h2 class="reveal" data-delay="1">Room to grow<br /><span class="serif accent">at your pace.</span></h2>
-    <p class="reveal" data-delay="2">Start free, then choose more monthly capacity when your team needs it. Review paid plans and monthly billing inside your account.</p>
+    <h2 class="reveal" data-delay="1">Plans and pricing</h2>
+    <p class="reveal" data-delay="2">Start with 20,000 notification runs a month. Upgrade for higher volume and more workspaces.</p>
     <div class="pricing-grid reveal" aria-label="Varta plans">
       <article class="pricing-card">
-        <span class="plan-kicker">START</span><h3>Free</h3><p>For small teams getting customer updates in place.</p>
+        <h3>Free</h3><p>Set up and send your first product notifications.</p>
         <div class="pricing-price">₹0 <span>/ month</span></div>
         <ul><li>20,000 notification runs / month</li><li>5,000 subscribers</li><li>10 requests / second</li><li>3 workspaces · 5 members</li></ul>
         <a class="ui-btn" href="/signup">Create a free account ↗</a>
       </article>
       <article class="pricing-card pricing-card-featured">
-        <span class="plan-kicker">GROW</span><h3>Plus</h3><p>More room for a growing audience and higher traffic.</p>
+        <h3>Plus</h3><p>Send to a larger audience across more workspaces.</p>
         <div class="pricing-price">₹699 <span>/ month</span></div>
         <ul><li>200,000 notification runs / month</li><li>50,000 subscribers</li><li>60 requests / second</li><li>5 workspaces · 15 members</li></ul>
         <a class="ui-btn primary" href="/signup?from=%2Fsettings%2Fbilling%3Fplan%3Dplus">Choose Plus ↗</a>
       </article>
       <article class="pricing-card">
-        <span class="plan-kicker">SCALE</span><h3>Business</h3><p>Higher capacity for production notification traffic.</p>
+        <h3>Business</h3><p>Handle sustained volume and higher traffic peaks.</p>
         <div class="pricing-price">₹4,499 <span>/ month</span></div>
         <ul><li>1,000,000 notification runs / month</li><li>500,000 subscribers</li><li>200 requests / second</li><li>15 workspaces · 30 members</li></ul>
         <a class="ui-btn" href="/signup?from=%2Fsettings%2Fbilling%3Fplan%3Dbusiness">Choose Business ↗</a>
