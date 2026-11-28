@@ -1,7 +1,7 @@
 .container {
   display: flex;
   flex-direction: column;
-  background: rgba(6, 6, 14, 0.6);
+  background: var(--surface-wash);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   overflow: hidden;
@@ -13,7 +13,7 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--space-2) var(--space-4);
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--surface-card);
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -40,7 +40,7 @@
 }
 
 .copyButton:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-2);
   color: var(--text-primary);
 }
 
@@ -60,7 +60,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   line-height: var(--lh-normal);
-  color: #c9d1d9;
+  color: var(--text-primary);
 }
 
 .code {

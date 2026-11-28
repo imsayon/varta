@@ -9,14 +9,14 @@ import { validateRedirectUrl } from "@/proxy"
 import { Card } from "@/components/ui/Card/Card"
 import { Input } from "@/components/ui/Input/Input"
 import { Button } from "@/components/ui/Button/Button"
-import { OAuthProviderIcon } from "@/components/auth/OAuthProviderIcon"
+import { OAuthProviderButtons } from "@/components/auth/OAuthProviderButtons"
 import styles from "./LoginPage.module.css"
 
 function LoginForm() {
 	const router = useRouter()
 	const searchParams = useSearchParams()
 	const { login } = useAuth()
-	const oauthReturnTo = encodeURIComponent(validateRedirectUrl(searchParams.get("from")))
+	const returnTo = validateRedirectUrl(searchParams.get("from"))
 	const [email, setEmail] = useState("")
 	const [password, setPassword] = useState("")
 	const [isSubmitting, setIsSubmitting] = useState(false)
@@ -59,29 +59,14 @@ function LoginForm() {
 			<div className={styles.header}>
 				<h2 className={styles.title}>Welcome back</h2>
 				<p className={styles.subtitle}>
-					Sign in to manage your notification pipeline
+					Pick up where you left off in your workspace.
 				</p>
 			</div>
 
-			<div className={styles.divider} role="separator">
-				<span>or continue with</span>
-			</div>
-			<div className={styles.oauthProviders}>
-				<a
-					href={`/api/v1/auth/oauth/google?returnTo=${oauthReturnTo}`}
-					className={`${styles.oauthBtn} ${styles.googleBtn}`}
-				>
-					<OAuthProviderIcon provider="google" />
-					<span>Continue with Google</span>
-				</a>
-				<a
-					href={`/api/v1/auth/oauth/github?returnTo=${oauthReturnTo}`}
-					className={`${styles.oauthBtn} ${styles.githubBtn}`}
-				>
-					<OAuthProviderIcon provider="github" />
-					<span>Continue with GitHub</span>
-				</a>
-			</div>
+			<OAuthProviderButtons
+				returnTo={returnTo}
+				classNames={{ divider: styles.divider, providers: styles.oauthProviders, button: styles.oauthBtn, google: styles.googleBtn, github: styles.githubBtn }}
+			/>
 
 				<form onSubmit={handleSubmit} className={styles.form} noValidate aria-live="polite">
 					<Input
@@ -131,7 +116,7 @@ function LoginForm() {
 
 			<div className={styles.footer}>
 				<span>New to Varta?</span>{" "}
-				<Link href="/signup" className={styles.link}>
+				<Link href={`/signup?from=${encodeURIComponent(returnTo)}`} className={styles.link}>
 					Create an account
 				</Link>
 			</div>

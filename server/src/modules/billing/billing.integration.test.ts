@@ -52,6 +52,41 @@ test("Razorpay Client: runtime fails closed instead of returning demo identifier
 	)
 })
 
+test("Checkout resumes one pending provider subscription and protects active subscriptions", {
+	skip: !runDatabaseTests || process.env.RAZORPAY_MODE !== "test",
+}, async (context) => {
+	const fixture = await createOwnedTestWorkspace("Checkout continuity")
+	const providerId = `sub_${crypto.randomUUID()}`
+	const create = context.mock.method(razorpayClient, "createSubscription", async () => ({
+		subscriptionId: providerId,
+		status: "created",
+	}))
+	const cancel = context.mock.method(razorpayClient, "cancelSubscription", async () => {})
+	context.mock.method(razorpayClient, "createCustomer", async () => "cust_checkout_fixture")
+	try {
+		const checkout = (plan: "plus" | "business") =>
+			billingService.initiateCheckout(fixture.user.id, fixture.workspace.id, plan, crypto.randomUUID())
+		const [first, second] = await Promise.all([checkout("plus"), checkout("plus")])
+		assert.equal(first.subscriptionId, providerId)
+		assert.equal(second.subscriptionId, providerId)
+		assert.equal(create.mock.callCount(), 1)
+		assert.equal((await billingService.getWorkspaceEntitlements(fixture.workspace.id)).planId, "free")
+		await assert.rejects(() => checkout("business"), /Resolve the current subscription/)
+		assert.equal((await billingService.requestCancellation(fixture.workspace.id, fixture.user.id, true)).atPeriodEnd, false)
+		assert.deepEqual(cancel.mock.calls[0]?.arguments, [providerId, false])
+		await prisma.subscription.update({
+			where: { razorpaySubscriptionId: providerId },
+			data: { status: "ACTIVE" },
+		})
+		await assert.rejects(() => checkout("plus"), /Resolve the current subscription/)
+		await assert.rejects(() => billingService.requestCancellation(fixture.workspace.id, fixture.user.id, true), /No Razorpay subscription/)
+		assert.equal((await billingService.requestCancellation(fixture.workspace.id, fixture.user.id)).atPeriodEnd, true)
+		assert.deepEqual(cancel.mock.calls[1]?.arguments, [providerId, true])
+	} finally {
+		await fixture.cleanup()
+	}
+})
+
 // --- Phase F5/F6 Subscription State Machine & Quota Reservation Tests ---
 
 test("Billing Entitlement: Free plan active status uses the frozen catalog", () => {

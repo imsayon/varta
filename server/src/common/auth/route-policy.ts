@@ -48,6 +48,7 @@ const ROUTE_POLICY_MATRIX: readonly RoutePolicy[] = [
 	{ id: "auth.me", method: "GET", path: "/api/v1/auth/me", principalKinds: browser },
 	{ id: "auth.sessions.list", method: "GET", path: "/api/v1/auth/sessions", principalKinds: browser },
 	{ id: "auth.sessions.revoke", method: "DELETE", path: "/api/v1/auth/sessions/:id", principalKinds: browser },
+	{ id: "auth.oauth.providers", method: "GET", path: "/api/v1/auth/oauth/providers", public: true },
 	{ id: "auth.oauth.google.start", method: "GET", path: "/api/v1/auth/oauth/google", public: true },
 	{ id: "auth.oauth.google.callback", method: "GET", path: "/api/v1/auth/oauth/google/callback", public: true },
 	{ id: "auth.oauth.github.start", method: "GET", path: "/api/v1/auth/oauth/github", public: true },

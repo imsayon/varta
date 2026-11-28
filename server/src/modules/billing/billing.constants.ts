@@ -41,7 +41,7 @@ export const BILLING_CATALOG: Record<BillingPlanId, PlanDefinition> = {
 	[BILLING_PLANS.FREE]: {
 		id: BILLING_PLANS.FREE,
 		name: "Free Tier",
-		description: "For testing, prototyping, and small projects",
+		description: "Get started with a small notification workload",
 		version: BILLING_CATALOG_VERSION,
 		price: {
 			inrMonthly: 0,
@@ -61,7 +61,7 @@ export const BILLING_CATALOG: Record<BillingPlanId, PlanDefinition> = {
 	[BILLING_PLANS.PLUS]: {
 		id: BILLING_PLANS.PLUS,
 		name: "Plus Tier",
-		description: "For growing apps needing AI routing and higher throughput",
+		description: "More capacity for teams sending updates every day",
 		version: BILLING_CATALOG_VERSION,
 		price: {
 			inrMonthly: 699,
@@ -81,7 +81,7 @@ export const BILLING_CATALOG: Record<BillingPlanId, PlanDefinition> = {
 	[BILLING_PLANS.BUSINESS]: {
 		id: BILLING_PLANS.BUSINESS,
 		name: "Business Tier",
-		description: "For high-volume production applications with dedicated support",
+		description: "Higher capacity for larger notification workloads",
 		version: BILLING_CATALOG_VERSION,
 		price: {
 			inrMonthly: 4_499,

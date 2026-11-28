@@ -317,7 +317,7 @@ function WorkspaceSettingsForm() {
 			</div>
 
 			{user?.emailVerified === false && (
-				<div style={{ padding: "1rem", backgroundColor: "#7f1d1d", borderRadius: "0.5rem", color: "#fecaca", marginBottom: "1.5rem" }}>
+				<div role="alert" style={{ padding: "1rem", backgroundColor: "var(--color-error-950)", border: "1px solid var(--color-error-400)", borderRadius: "0.5rem", color: "var(--color-error-500)", marginBottom: "1.5rem" }}>
 					<strong>Unverified Account:</strong> Please verify your email address to access administrative workspace settings.
 				</div>
 			)}

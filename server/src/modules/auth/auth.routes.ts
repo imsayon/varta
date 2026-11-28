@@ -15,6 +15,8 @@ import { rateLimitAuth } from "@/common/middleware/rate-limit.middleware.ts"
 import { authorize } from "@/common/auth/route-policy.ts"
 import { requireTrustedOrigin } from "@/common/utils/auth/cookies.ts"
 import { completeOAuth, startOAuth } from "./auth.oauth-flow.ts"
+import { env } from "@/common/config/env.ts"
+import { sendSuccess } from "@/common/utils/response.ts"
 
 const router = Router()
 
@@ -74,6 +76,13 @@ router.post(
 router.get("/me", authenticate, authorize("auth.me"), authController.me)
 router.get("/sessions", authenticate, authorize("auth.sessions.list"), authController.getSessions)
 router.delete("/sessions/:id", authenticate, authorize("auth.sessions.revoke"), authController.revokeSession)
+
+router.get("/oauth/providers", authorize("auth.oauth.providers"), (req, res) => {
+	return sendSuccess(req, res, {
+		google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.GOOGLE_CALLBACK_URL),
+		github: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET && env.GITHUB_CALLBACK_URL),
+	})
+})
 
 router.get(
 	"/oauth/google",

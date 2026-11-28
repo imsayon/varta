@@ -2,7 +2,6 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import {
   Activity,
@@ -19,6 +18,7 @@ import {
   CreditCard,
 } from 'lucide-react';
 import { useAuth } from '@/shared/auth/auth-context';
+import { BrandMark } from '@/components/brand/BrandMark';
 import { useState, useEffect } from 'react';
 import { apiClient } from '@/shared/api/api';
 import type { IWorkspace } from '@/shared/types/domain';
@@ -83,7 +83,7 @@ export function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; onClose:
       {/* Brand Header */}
       <div className={styles.brand}>
         <div className={styles.logoWrap}>
-          <Image src="/varta-logo.png" alt="Varta" width={32} height={32} />
+          <BrandMark className={styles.logoMark} />
         </div>
         <h1 className={styles.logoText}>
           Varta<span>.</span>

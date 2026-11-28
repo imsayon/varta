@@ -166,6 +166,13 @@ jobs:
         run: pnpm --dir client exec playwright install --with-deps chromium
 
       - name: Browser production journeys
+        env:
+          RAZORPAY_MODE: test
+          RAZORPAY_KEY_ID: rzp_test_ci_fixture
+          RAZORPAY_KEY_SECRET: ci-razorpay-key-secret
+          RAZORPAY_WEBHOOK_SECRET: ci-razorpay-webhook-secret
+          RAZORPAY_PLUS_PLAN_ID_INR: plan_plus_ci_fixture
+          RAZORPAY_BUSINESS_PLAN_ID_INR: plan_business_ci_fixture
         run: pnpm --dir client test:e2e
 
       - name: Validate Compose configuration

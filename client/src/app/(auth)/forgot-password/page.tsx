@@ -40,20 +40,20 @@ export default function ForgotPasswordPage() {
   return (
     <Card padding="lg">
       <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-        <h2 style={{ fontSize: '1.5rem', fontWeight: 600, color: '#f8fafc', marginBottom: '0.5rem' }}>
+        <h2 style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
           Forgot your password?
         </h2>
-        <p style={{ color: '#94a3b8', fontSize: '0.875rem' }}>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
           Enter your email address and we&apos;ll send you a password reset link.
         </p>
       </div>
 
       {submitted ? (
         <div style={{ textAlign: 'center' }}>
-          <p style={{ color: '#10b981', marginBottom: '1.5rem' }}>
+          <p style={{ color: 'var(--color-green)', marginBottom: '1.5rem' }}>
             Check your inbox for a password reset email.
           </p>
-          <Link href="/login" style={{ color: '#6366f1', textDecoration: 'underline' }}>
+          <Link href="/login" style={{ color: 'var(--color-primary-500)', textDecoration: 'underline' }}>
             Back to Sign In
           </Link>
         </div>
@@ -81,7 +81,7 @@ export default function ForgotPasswordPage() {
           </Button>
 
           <div style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: '0.875rem' }}>
-            <Link href="/login" style={{ color: '#94a3b8' }}>
+            <Link href="/login" style={{ color: 'var(--text-secondary)' }}>
               Back to Sign In
             </Link>
           </div>

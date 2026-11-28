@@ -1,3 +1,19 @@
+@font-face {
+	font-family: "Instrument Sans";
+	src: url("/landing/instrument-sans.woff2") format("woff2");
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Newsreader";
+	src: url("/landing/newsreader-italic.woff2") format("woff2");
+	font-style: italic;
+	font-weight: 400 700;
+	font-display: swap;
+}
+
 *,
 *::before,
 *::after {
@@ -8,7 +24,7 @@
 
 html {
 	scroll-behavior: smooth;
-	color-scheme: dark;
+ color-scheme: light;
 }
 
 body {
@@ -60,14 +76,14 @@ select {
 }
 
 ::selection {
-	background: rgba(239, 68, 68, 0.3);
-	color: #fff;
+ background: #e8d2a7;
+ color: #2f2722;
 }
 ::-webkit-scrollbar {
 	width: 4px;
 }
 ::-webkit-scrollbar-track {
-	background: var(--black);
+ background: var(--surface-base);
 }
 ::-webkit-scrollbar-thumb {
 	background: var(--surface-3);
@@ -277,7 +293,7 @@ select {
 .dashboard-btn-secondary {
 	padding: 9px 14px;
 	border: 1px solid var(--border-2);
-	background: rgba(255, 255, 255, 0.025);
+	background: var(--surface-card);
 	color: var(--text-secondary);
 }
 
@@ -295,7 +311,7 @@ select {
 	width: 34px;
 	height: 34px;
 	border: 1px solid var(--border-subtle);
-	background: rgba(255, 255, 255, 0.02);
+	background: var(--surface-card);
 	color: var(--text-muted);
 }
 
@@ -331,7 +347,7 @@ select {
 .dashboard-input:focus,
 .dashboard-select:focus,
 .dashboard-textarea:focus {
-	border-color: rgba(255, 107, 53, 0.7);
+	border-color: var(--color-primary-500);
 	background: var(--surface);
 }
 
@@ -356,7 +372,7 @@ select {
 
 .dashboard-table thead tr {
 	border-bottom: 1px solid var(--border-subtle);
-	background: rgba(0, 0, 0, 0.18);
+	background: var(--surface-2);
 	color: var(--text-muted);
 	font-size: 12px;
 }
@@ -373,7 +389,7 @@ select {
 }
 
 .dashboard-table tbody tr:hover {
-	background: rgba(255, 107, 53, 0.035);
+	background: color-mix(in srgb, var(--color-primary-500) 4%, var(--surface-card));
 }
 
 .dashboard-table tbody tr:last-child {

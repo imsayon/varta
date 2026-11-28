@@ -34,7 +34,7 @@ export default defineConfig({
       url: clientOrigin,
       timeout: 60_000,
       reuseExistingServer: !process.env.CI,
-      env: { ...process.env, NODE_ENV: 'production', PORT: clientPort },
+      env: { ...process.env, NODE_ENV: 'production', PORT: clientPort, HOSTNAME: '127.0.0.1' },
     },
   ],
 });

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Varta</title>
+  <g id="mark">
+    <path d="M12 17 32 49 52 17" fill="none" stroke="#88452f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 17 32 30 40 17" fill="none" stroke="#a48642" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

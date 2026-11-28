@@ -148,7 +148,7 @@
 }
 
 .priorityBadge {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-2);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: var(--space-0-5) var(--space-1-5);
@@ -188,7 +188,7 @@
 }
 
 .actionBtn:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-2);
   color: var(--text-primary);
 }
 
@@ -202,7 +202,7 @@
   color: var(--text-secondary);
   line-height: var(--lh-relaxed);
   margin: 0;
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--surface-2);
   padding: var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);

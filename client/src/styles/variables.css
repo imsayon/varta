@@ -1,73 +1,41 @@
-/* Varta Design System: ember industrial */
+@import "../../public/landing/theme.css";
 
+/* Limestone and oxide brand tokens shared by the landing page and product. */
 :root {
-	/* Surfaces */
-	--black: #0a0908;
-	--surface: #12130f;
-	--surface-base: #0a0908;
-	--surface-card: #151611;
-	--surface-2: #1c1d18;
-	--surface-3: #25251f;
-	--surface-raised: #181914;
-	--surface-wash: rgba(192, 57, 43, 0.055);
-
-	/* Borders */
-	--border-subtle: rgba(240, 237, 232, 0.07);
-	--border: rgba(240, 237, 232, 0.07);
-	--border-2: rgba(240, 237, 232, 0.12);
-	--border-3: rgba(240, 237, 232, 0.18);
-
-	/* Brand: Red → Orange → Amber */
-	--color-primary-400: #ff6b35;
-	--color-primary-500: #e74c3c;
-	--color-primary-600: #c0392b;
-	--color-orange: #e67e22;
-	--color-amber: #f39c12;
-	--color-gold: #f1c40f;
-	--color-green: #27ae60;
-	--color-blue: #2aa8d8;
-	--color-purple: #9b59b6;
-	--color-rose-400: #ff6b35;
-	--color-rose-500: #e74c3c;
-
-	/* Semantic gradient */
-	--gradient-brand: linear-gradient(135deg, #c0392b, #d35400 55%, #f39c12);
-	--gradient-text: linear-gradient(90deg, #ff6b35, #e67e22, #f1c40f);
-
-	/* Text */
-	--text-primary: #f0ede8;
-	--text-secondary: #aaa59b;
-	--text-muted: #777168;
-	--text-dim: #5a5750;
-
-	/* Generated font variables stay separate from semantic tokens. */
-	--font-display: var(--varta-display, "Inter", sans-serif);
-	--font-body: var(--varta-ui, "Montserrat", sans-serif);
-	--font-heading: var(--varta-ui, "Montserrat", sans-serif);
-	--font-mono: var(--varta-mono, "JetBrains Mono", monospace);
-
-	/* Font sizes */
+	--surface-card: #fdf9f3;
+	--surface-3: #e6dbcf;
+	--surface-raised: #fffdf9;
+	--border: #e1d5c8;
+	--border-2: #cdbcae;
+	--color-primary-400: #a4573b;
+	--color-primary-600: #703824;
+	--color-orange: #b36c49;
+	--color-gold: #c5a567;
+	--color-purple: #786c91;
+	--color-rose-400: #a4573b;
+	--color-rose-500: #88452f;
+	--gradient-brand: linear-gradient(135deg, #88452f, #b36c49 58%, #c5a567);
+	--gradient-text: linear-gradient(90deg, #88452f, #a4573b 62%, #b08b4d);
+	--text-dim: #88796e;
+	--font-display: "Instrument Sans", Arial, sans-serif;
+	--font-body: "Instrument Sans", Arial, sans-serif;
+	--font-heading: "Instrument Sans", Arial, sans-serif;
+	--font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 	--text-xs: 12px;
 	--text-sm: 14px;
 	--text-base: 15px;
 	--text-lg: 17px;
 	--text-xl: 20px;
 	--text-2xl: 24px;
-
-	/* Weights */
 	--weight-normal: 400;
 	--weight-medium: 500;
 	--weight-semibold: 600;
 	--weight-bold: 700;
-
-	/* Letter spacing */
-	--tracking-tight: -0.025em;
-	--tracking-normal: 0.01em;
-	--tracking-wide: 0.05em;
-	--tracking-wider: 0.1em;
+	--tracking-tight: -0.02em;
+	--tracking-normal: 0;
+	--tracking-wide: 0.035em;
+	--tracking-wider: 0.08em;
 	--font-feature-default: 'ss01' 1, 'cv11' 1;
-
-	/* Spacing (4px base) */
 	--space-0-5: 2px;
 	--space-1: 4px;
 	--space-1-5: 6px;
@@ -81,57 +49,43 @@
 	--space-8: 32px;
 	--space-10: 40px;
 	--space-12: 48px;
-
-	/* Radii */
 	--radius-sm: 4px;
-	--radius-md: 6px;
-	--radius-lg: 8px;
-	--radius-xl: 12px;
-	--radius-2xl: 16px;
+	--radius-md: 8px;
+	--radius-lg: 12px;
+	--radius-xl: 16px;
+	--radius-2xl: 22px;
 	--radius-full: 9999px;
-
-	/* Layout */
-	--sidebar-width: 244px;
-	--header-height: 62px;
-
-	/* Shadows */
-	--shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-	--shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
-	--shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.6);
-	--shadow-xl: 0 24px 80px rgba(0, 0, 0, 0.7);
-	--shadow-brand: 0 8px 28px rgba(192, 57, 43, 0.28);
-
-	/* Glass */
+	--sidebar-width: 252px;
+	--header-height: 68px;
+	--shadow-sm: 0 2px 8px rgba(47, 39, 34, 0.05);
+	--shadow-md: 0 10px 30px rgba(47, 39, 34, 0.08);
+	--shadow-lg: 0 22px 58px rgba(47, 39, 34, 0.12);
+	--shadow-xl: 0 32px 84px rgba(47, 39, 34, 0.15);
+	--shadow-brand: 0 8px 24px rgba(136, 69, 47, 0.2);
 	--glass-blur: 20px;
-
-	/* Transitions */
-	--transition-base: 150ms ease;
-	--transition-slow: 300ms ease;
-
-	/* Z-index */
+	--transition-base: 180ms ease;
+	--transition-slow: 340ms cubic-bezier(0.2, 0.7, 0.2, 1);
 	--z-header: 100;
 	--z-modal: 200;
 	--z-toast: 300;
-
-	/* Shared component aliases. */
 	--surface-input: var(--surface-2);
-	--surface-card-hover: var(--surface-3);
+	--surface-card-hover: #f2eae0;
 	--border-color: var(--border-subtle);
 	--border-default: var(--border-2);
 	--border-strong: var(--border-3);
-	--color-primary-300: #ff9b78;
-	--color-error-400: #ff8f85;
-	--color-error-500: #e74c3c;
-	--color-error-950: rgba(192, 57, 43, 0.12);
-	--color-danger-300: #ff9b78;
+	--color-primary-300: #a4573b;
+	--color-error-400: #ad4238;
+	--color-error-500: #9d352d;
+	--color-error-950: #f8e6e2;
+	--color-danger-300: #a4573b;
 	--color-danger-400: var(--color-error-400);
-	--color-emerald-400: #70d69a;
-	--color-emerald-500: var(--color-green);
+	--color-emerald-400: #477463;
+	--color-emerald-500: #376552;
 	--shadow-glow: none;
 	--shadow-glow-strong: var(--shadow-brand);
 	--shadow-glow-error: none;
-	--transition-fast: 100ms ease;
-	--lh-normal: 1.35;
+	--transition-fast: 120ms ease;
+	--lh-normal: 1.4;
 	--lh-relaxed: 1.6;
 	--glass-bg-strong: var(--surface-raised);
 	--glass-border: var(--border-2);

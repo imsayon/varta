@@ -4,6 +4,7 @@ import { authenticate } from "@/common/middleware/auth.middleware.ts"
 import { authorize } from "@/common/auth/route-policy.ts"
 import { requireCapability } from "@/common/auth/capability.ts"
 import { BadRequestError } from "@/common/errors/app-error.ts"
+import { env } from "@/common/config/env.ts"
 import { sendSuccess } from "@/common/utils/response.ts"
 import { BILLING_CATALOG, BILLING_PLANS } from "./billing.constants.ts"
 import { billingService } from "./billing.service.ts"
@@ -57,6 +58,7 @@ router.get(
 		try {
 			const overview = await billingService.getBillingOverview(routeParam(req, "workspaceId"))
 			return sendSuccess(req, res, {
+				checkoutMode: env.RAZORPAY_MODE,
 				plan: BILLING_CATALOG[overview.entitlement.planId],
 				status: overview.entitlement.status,
 				entitlements: overview.entitlement,
@@ -148,9 +150,12 @@ router.post(
 	authorize("billing.cancel"),
 	async (req, res, next) => {
 		try {
+			const parsed = z.object({ pendingOnly: z.boolean().optional() }).safeParse(req.body ?? {})
+			if (!parsed.success) throw new BadRequestError("Invalid cancellation request")
 			const result = await billingService.requestCancellation(
 				routeParam(req, "workspaceId"),
 				actorId(req),
+				parsed.data.pendingOnly,
 			)
 			return sendSuccess(req, res, result, 202)
 		} catch (error) {

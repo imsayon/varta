@@ -4,7 +4,7 @@ import { hashPassword } from "../src/common/utils/auth/password.ts"
 if (process.env.NODE_ENV !== "test") throw new Error("E2E seed is test-only")
 
 const passwordHash = await hashPassword("Varta-e2e-password-123!")
-const variants = ["desktop", "narrow"] as const
+const variants = ["desktop", "narrow", "landing-desktop", "landing-narrow"] as const
 const emails = variants.flatMap((variant) => [
 	`e2e-owner-${variant}@example.test`,
 	`e2e-member-${variant}@example.test`,
@@ -38,7 +38,7 @@ for (const variant of variants) {
 							name: `E2E ${variant} Workspace`,
 							slug: `e2e-${variant}-workspace`,
 							subscribers: { create: { externalId: "e2e-subscriber", email: "recipient@example.test", name: "E2E Subscriber", preferences: { email: true, inapp: true, webhook: true } } },
-							templates: { create: { name: "E2E Template", channels: { inapp: { title: "Hello {{name}}", body: "E2E delivery" } }, isActive: true } },
+							templates: { create: { name: "E2E Template", channels: { inapp: { title: variant.startsWith("landing-") ? "{{subject}}" : "Hello {{name}}", body: variant.startsWith("landing-") ? "{{body}}" : "E2E delivery" } }, isActive: true } },
 						},
 					},
 				},

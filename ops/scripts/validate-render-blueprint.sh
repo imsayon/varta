@@ -103,7 +103,7 @@ secret_keys = (
     "GITHUB_CALLBACK_URL", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET",
     "GOOGLE_CALLBACK_URL", "RESEND_API_KEY", "RESEND_WEBHOOK_SECRET", "EMAIL_FROM",
     "AI_PLATFORM_API_KEY", "ENCRYPTION_KEY", "METRICS_AUTH_TOKEN",
-    "RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET",
+    "RAZORPAY_MODE", "RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET",
     "RAZORPAY_WEBHOOK_SECRET_PREVIOUS", "RAZORPAY_PLUS_PLAN_ID_INR",
     "RAZORPAY_BUSINESS_PLAN_ID_INR",
 )
@@ -112,8 +112,6 @@ for key in secret_keys:
         raise SystemExit(f"API secret/provider key {key} must use sync: false")
 if client_env.get("NEXT_PUBLIC_API_URL", {}).get("sync") is not False:
     raise SystemExit("Client API URL must use sync: false")
-if api_env.get("RAZORPAY_MODE", {}).get("value") != "disabled":
-    raise SystemExit("Public Razorpay billing must fail closed")
 for key in ("AI_ENABLED", "AI_LOG_PROMPT_CONTENT", "AI_SEND_TIME_OPTIMIZATION_ENABLED", "AI_USAGE_TRACKING_ENABLED"):
     if api_env.get(key, {}).get("value") != "false":
         raise SystemExit(f"{key} must initially be false")

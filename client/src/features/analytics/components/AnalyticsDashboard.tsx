@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useState, useEffect, useCallback } from "react"
-import { Activity, AlertCircle, Clock, TrendingUp } from "lucide-react"
+import { Activity, AlertCircle, CheckCircle, TrendingUp } from "lucide-react"
 import { apiClient } from "@/shared/api/api"
 import { useAuth } from "@/shared/auth/auth-context"
 import type {
@@ -54,16 +54,18 @@ export function AnalyticsDashboard() {
 
 	const totalSent = overview?.totalSent ?? 0
 	const deliveryRate = overview?.deliveryRate != null
+		&& (overview.delivered > 0 || overview.failed > 0)
 		? `${(overview.deliveryRate * 100).toFixed(1)}%`
-		: "0%"
+		: "—"
 	const failures = overview?.failed ?? 0
+	const peak = Math.max(1, ...timeline.map(({ sent }) => sent))
 	const totalChannelSent = channels.reduce((total, channel) => total + channel.sent, 0)
 
 	const statCards = [
-		{ label: "Total sent", value: totalSent.toLocaleString(), icon: Activity, note: `${timeRange} activity` },
-		{ label: "Delivery rate", value: deliveryRate, icon: TrendingUp, note: "Successful attempts" },
-		{ label: "P99 latency", value: "Not available", icon: Clock, note: "No latency data recorded" },
-		{ label: "Failures", value: failures.toLocaleString(), icon: AlertCircle, note: "Failed or DLQ attempts" },
+		{ label: "Channels attempted", value: totalSent.toLocaleString(), icon: Activity, note: `${timeRange} activity` },
+		{ label: "Delivery rate", value: deliveryRate, icon: TrendingUp, note: "Share of completed channel deliveries" },
+		{ label: "Recorded deliveries", value: (overview?.delivered ?? 0).toLocaleString(), icon: CheckCircle, note: "Provider or in-app outcomes" },
+		{ label: "Failures", value: failures.toLocaleString(), icon: AlertCircle, note: "Channels with a final failure" },
 	]
 
 	return (
@@ -79,7 +81,7 @@ export function AnalyticsDashboard() {
 					<li><Link href="/notifications">Inspect delivery and attempts</Link>. Acceptance is separate from delivery.</li>
 				</ol>
 				<p>Configure email or signed webhooks in <Link href="/settings">Settings</Link> first. Templates use their current content when a delivery runs.</p>
-				<p>AI rule proposals are optional. {workspace?.role === "OWNER" ? <Link href="/settings/billing">Billing</Link> : "Owner billing"} shows usage; paid checkout and smart timing are unavailable.</p>
+				<p>AI rule proposals are optional. {workspace?.role === "OWNER" ? <Link href="/settings/billing">Billing</Link> : "Owner billing"} shows usage and plan options.</p>
 			</details>
 
 			<header className={styles.header}>
@@ -103,6 +105,13 @@ export function AnalyticsDashboard() {
 			</header>
 
 			{error && <div className={styles.error} role="alert">{error}</div>}
+			{!loading && !error && failures > 0 && (
+				<Link href="/notifications?status=FAILED" className={styles.attention}>
+					<AlertCircle size={17} aria-hidden="true" />
+					<span><strong>{failures.toLocaleString()} failed channel {failures === 1 ? "delivery" : "deliveries"}</strong><br />Review failed notifications. Partial results are also available in the history.</span>
+					<span aria-hidden="true">↗</span>
+				</Link>
+			)}
 
 			<div className={styles.statsGrid}>
 				{statCards.map((card) => {
@@ -138,6 +147,12 @@ export function AnalyticsDashboard() {
 				<section className={styles.chartCard} aria-labelledby="delivery-timeline-title">
 					<h2 id="delivery-timeline-title" className={styles.chartTitle}>Delivery timeline</h2>
 					{loading ? <p className={styles.muted}>Loading timeline…</p> : timeline.length === 0 ? <p className={styles.muted}>No timeline data for this range.</p> : (
+						<>
+						<div className={styles.timelineChart} aria-hidden="true">
+							{timeline.map((item) => (
+								<div key={item.timestamp} style={{ height: `${item.sent / peak * 100}%` }} title={`${new Date(item.timestamp).toLocaleDateString()}: ${item.sent}`}/>
+							))}
+						</div>
 						<div className={styles.timeline}>
 							{timeline.map((item) => (
 								<div className={styles.timelineRow} key={item.timestamp}>
@@ -146,6 +161,7 @@ export function AnalyticsDashboard() {
 								</div>
 							))}
 						</div>
+						</>
 					)}
 				</section>
 			</div>

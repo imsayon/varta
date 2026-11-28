@@ -49,7 +49,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <Header onOpenMenu={() => setIsMobileNavOpen(true)} />
 
         <main className={styles.main}>
-          <SignalRail compact label="ROUTE GRAPH // LIVE" />
+          <SignalRail compact />
           <SignalScene>{children}</SignalScene>
         </main>
       </div>

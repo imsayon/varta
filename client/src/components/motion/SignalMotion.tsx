@@ -105,7 +105,7 @@ type SignalRailProps = {
   className?: string;
 };
 
-export function SignalRail({ compact = false, label = 'LIVE EVENT ROUTE', className = '' }: SignalRailProps) {
+export function SignalRail({ compact = false, label = 'Delivery channels', className = '' }: SignalRailProps) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -157,7 +157,7 @@ export function SignalRail({ compact = false, label = 'LIVE EVENT ROUTE', classN
     <div ref={root} className={`${styles.rail} ${compact ? styles.compact : ''} ${className}`} aria-hidden="true">
       <div className={styles.railHeader}>
         <span>{label}</span>
-        <span className={styles.railState}><i /> stable / 24ms</span>
+        <span>Email · In-app · Webhook</span>
       </div>
       <div className={styles.trackStack}>
         {[0, 1, 2].map((lane) => (

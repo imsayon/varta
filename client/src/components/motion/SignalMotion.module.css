@@ -3,17 +3,17 @@
   position: relative;
   overflow: hidden;
   padding: 14px 16px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
-  background: rgba(14, 15, 12, 0.82);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-sm);
 }
 
 .compact {
   padding: 10px 14px 9px;
   border-radius: 8px;
   margin-bottom: 20px;
-  background: rgba(21, 22, 17, 0.76);
+  background: var(--surface-2);
 }
 
 .railHeader,
@@ -22,7 +22,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #706b62;
+  color: var(--text-muted);
   font-family: var(--font-mono, 'JetBrains Mono', monospace);
   font-size: 9px;
   letter-spacing: 0.1em;
@@ -33,15 +33,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #8dbb9d;
+  color: var(--color-green);
 }
 
 .railState i {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #27ae60;
-  box-shadow: 0 0 10px rgba(39, 174, 96, 0.62);
+  background: var(--color-green);
 }
 
 .trackStack {
@@ -55,7 +54,7 @@
   position: relative;
   height: 2px;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(192, 57, 43, 0.24), rgba(230, 126, 34, 0.4), rgba(241, 196, 15, 0.12));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-primary-500) 34%, transparent), color-mix(in srgb, var(--color-amber) 42%, transparent), color-mix(in srgb, var(--color-blue) 30%, transparent));
 }
 
 .track::after {
@@ -65,7 +64,7 @@
   right: 0;
   width: 6px;
   height: 6px;
-  border: 1px solid rgba(241, 196, 15, 0.52);
+  border: 1px solid color-mix(in srgb, var(--color-amber) 56%, transparent);
   border-radius: 50%;
 }
 
@@ -76,31 +75,28 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #ff6b35;
-  box-shadow: 0 0 12px rgba(255, 107, 53, 0.8);
+  background: var(--color-primary-400);
   will-change: transform, opacity;
 }
 
 .track:nth-child(2) .node {
-  background: #f39c12;
-  box-shadow: 0 0 12px rgba(243, 156, 18, 0.72);
+  background: var(--color-amber);
 }
 
 .track:nth-child(3) .node {
-  background: #27ae60;
-  box-shadow: 0 0 12px rgba(39, 174, 96, 0.62);
+  background: var(--color-blue);
 }
 
 .railFooter {
   justify-content: flex-start;
   gap: 8px;
-  color: #504c45;
+  color: var(--text-dim);
 }
 
 .railFooter span {
   width: 16px;
   height: 1px;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--border-2);
 }
 
 @media (max-width: 640px) {

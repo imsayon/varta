@@ -1,8 +1,8 @@
 .shell {
 	min-height: 100vh;
 	background:
-		radial-gradient(ellipse 70% 45% at 100% 0%, rgba(192, 57, 43, 0.13), transparent 58%),
-		radial-gradient(ellipse 55% 35% at 12% 100%, rgba(243, 156, 18, 0.06), transparent 60%),
+		radial-gradient(ellipse 68% 42% at 100% 0%, rgba(86, 125, 146, 0.1), transparent 58%),
+		radial-gradient(ellipse 55% 35% at 12% 100%, rgba(197, 165, 103, 0.11), transparent 60%),
 		var(--surface-base);
 	background-attachment: fixed;
 }
@@ -17,7 +17,7 @@
   width: var(--sidebar-width);
   padding: 24px;
   border-right: 1px solid var(--border-subtle);
-  background: var(--black);
+  background: var(--surface-card);
 }
 
 .loadingMain {
@@ -39,7 +39,7 @@
 	max-width: 1280px;
 	padding: 28px 34px 48px;
 	position: relative;
-	background-image: linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
+	background-image: linear-gradient(rgba(136, 69, 47, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(86, 125, 146, 0.035) 1px, transparent 1px);
 	background-size: 44px 44px;
 }
 

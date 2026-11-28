@@ -48,7 +48,7 @@
 
 .searchInput {
   width: 100%;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--surface-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: var(--space-2-5) var(--space-4) var(--space-2-5) var(--space-10);
@@ -106,7 +106,7 @@
 
 .aiBadge {
   background: rgba(99, 102, 241, 0.15);
-  color: #a78bfa;
+  color: var(--color-purple);
   font-size: 9px;
   font-weight: var(--weight-bold);
   padding: var(--space-0-5) var(--space-1-5);
@@ -190,7 +190,7 @@
 }
 
 .actionBtn:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-2);
   color: var(--text-primary);
 }
 
