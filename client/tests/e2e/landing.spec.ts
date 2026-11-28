@@ -10,6 +10,10 @@ test("landing keeps its full product journey and interactive explanations", asyn
   await expect(page.locator("#heroCanvas")).toHaveCSS("--strand-blue", "#b0cbdc");
   await expect(page.locator("#footerCanvas")).toHaveCSS("--strand-blue", "#557b93");
   await expect(page.getByRole("link", { name: /Try the terminal/ })).toHaveAttribute("href", "#integration");
+  await expect(page.locator(".brand use")).toHaveAttribute("href", "/landing/varta.svg#mark");
+  const crest = page.locator(".footer-crest use");
+  await expect(crest).toHaveAttribute("href", "/landing/varta.svg#crest");
+  await expect.poll(() => crest.evaluate((element) => (element as SVGUseElement).getBBox().width)).toBeGreaterThan(150);
   await expect(page.locator("main [data-chapter]")).toHaveCount(14);
   await expect(page.locator(".header-links a")).toHaveCount(6);
   await expect(page.locator(".pricing-grid")).toHaveCSS("display", "grid");

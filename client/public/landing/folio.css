@@ -5055,12 +5055,19 @@ body:has(.command-overlay.open) {
 
 .footer-wordmark {
   grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
   width: 100%;
   text-align: center;
   color: transparent;
   -webkit-text-stroke: 1px var(--edge2);
   font: 650 clamp(76px, 20vw, 276px)/1 var(--sans);
   letter-spacing: -0.04em;
+}
+.footer-crest {
+  display: block;
+  width: min(56%, 440px);
+  margin-top: 18px;
 }
 .help-trigger {
   position: fixed;
